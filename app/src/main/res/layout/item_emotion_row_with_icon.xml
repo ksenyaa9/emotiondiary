@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingVertical="6dp">
+
+    <!-- Контейнер для иконки и линии -->
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp">
+
+
+        <!-- Линия, начинающаяся из-под иконки -->
+        <View
+            android:id="@+id/color_line"
+            android:layout_width="120dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="14dp" /> <!-- Начинается от центра иконки -->
+
+
+        <!-- Иконка эмоции (поверх линии) -->
+        <ImageView
+            android:id="@+id/emotion_icon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center_vertical" />
+
+
+    </FrameLayout>
+
+    <!-- Процент -->
+    <TextView
+        android:id="@+id/percentage_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="13%"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="#151515"
+        android:fontFamily="@font/tt_travels" />
+
+</LinearLayout>

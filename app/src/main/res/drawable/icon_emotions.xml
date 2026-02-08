@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="198dp"
+    android:height="198dp"
+    android:viewportWidth="198"
+    android:viewportHeight="198">
+
+    <!-- Основное жёлтое туловище (левое) -->
+    <path
+        android:pathData="M98.502 172.126L99.0023 181.126C99.0023 181.126 128.153 181.703 128.502 180.126C128.851 178.548 130.807 166.519 142.002 167.626C150.704 167.227 155.398 178.134 154.502 180.126C153.606 182.118 178.502 181.126 180.002 179.626C181.502 178.126 181.284 152.115 180.502 152.126C179.72 152.136 167.648 150.79 167.502 137.626C170.464 125.638 178.189 124.377 180.002 125.126C180.886 125.491 180.663 111.971 180.502 98.6257C180.502 98.6257 152.623 100.261 153.002 98.1257C153.381 95.9899 149.701 84.5829 139.502 85.1257C130.368 84.9142 126.262 96.8152 126.002 98.1257C125.742 99.4362 98.502 98.6257 98.502 98.6257C98.6272 102.318 99.3468 125.715 97.502 125.626C95.4953 125.528 86.5764 126.862 85.002 138.626C86.7122 151.572 96.6906 151.439 98.002 151.626C99.3133 151.812 98.502 159.626 98.502 159.626V172.126Z"
+        android:fillColor="#FFE177"
+        android:strokeColor="#000000"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+
+    <!-- Зелёное туловище (справа) -->
+    <path
+        android:pathData="M99.0023 181.126L98.502 172.126V159.626C98.502 159.626 99.3133 151.812 98.002 151.626C96.6906 151.439 86.7122 151.572 85.002 138.626C86.5764 126.862 95.4953 125.528 97.502 125.626C99.3468 125.715 98.6272 102.318 98.502 98.6257C98.502 98.6257 70.1965 97.9088 70.502 99.1257C70.8074 100.343 68.2295 112.431 58.002 111.626C47.1882 112.521 43.2745 101.743 44.002 99.6257C44.7294 97.5084 37.502 98.6257 37.502 98.6257H16.4885C16.8863 112.348 17.1204 125.987 15.502 125.626C12.2599 124.902 3.54631 127.913 3.00195 137.626C3.28109 149.989 14.2367 152.166 15.502 151.626C16.7672 151.086 15.5024 177.626 17.002 179.626C18.5015 181.626 44.2534 179.471 44.002 181.126C43.7505 182.78 46.9144 194.024 57.002 194.626C69.1269 194.307 71.0648 182.363 71.0019 181.126C70.939 179.888 99.0023 181.126 99.0023 181.126Z"
+        android:fillColor="#CAEFB1"
+        android:strokeColor="#000000"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+
+    <!-- Фиолетовая головка (верхняя часть) -->
+    <path
+        android:pathData="M44.5018 17.1257C44.0947 13.9462 17.5018 15.6256 17.002 17.1257C16.5021 18.6257 14.8827 44.2979 17.002 44.1257C19.1212 43.9534 29.4145 45.8904 29.502 57.6257C29.3852 67.8685 18.4526 71.3592 16.5024 71.1257C15.5257 71.0087 16.0895 84.8592 16.4885 98.6257H37.502C37.502 98.6257 44.7294 97.5084 44.002 99.6257C43.2745 101.743 47.1882 112.521 58.002 111.626C68.2295 112.431 70.8074 100.343 70.502 99.1257C70.1965 97.9088 98.502 98.6257 98.502 98.6257C98.502 98.6257 97.4613 70.8669 98.502 71.1257C99.5426 71.3845 111.756 68.0676 112.002 57.1257C111.074 45.614 100.569 44.5911 99.002 44.1257C97.4351 43.6603 99.002 16.6257 99.002 16.6257C85.231 16.3792 70.8776 15.8747 70.5023 17.1257C69.7473 19.6426 67.9503 30.1075 57.0023 29.6257C47.0184 30.2307 44.909 20.3052 44.5018 17.1257Z"
+        android:fillColor="#B8B9FF"
+        android:strokeColor="#000000"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+
+    <!-- Розовая часть (справа сверху) -->
+    <path
+        android:pathData="M181.002 44.1256C179.361 44.1632 182.502 20.1256 179.002 17.6256C175.502 15.1256 152.483 16.8902 153.002 16.6257C153.522 16.3611 151.092 2.97936 140.502 3.12567C129.45 1.59961 125.429 14.6463 126.002 16.1256C126.291 16.8698 112.939 16.8751 99.002 16.6257C99.002 16.6257 97.4351 43.6603 99.002 44.1257C100.569 44.5911 111.074 45.614 112.002 57.1257C111.756 68.0676 99.5426 71.3845 98.502 71.1257C97.4613 70.8669 98.502 98.6257 98.502 98.6257C98.502 98.6257 125.742 99.4362 126.002 98.1257C126.262 96.8152 130.368 84.9142 139.502 85.1257C149.701 84.5829 153.381 95.9899 153.002 98.1257C152.623 100.261 180.502 98.6257 180.502 98.6257C180.333 84.6041 180.219 70.7226 181.002 71.1256C182.531 71.9124 195.646 67.4993 194.002 57.1257C193.483 46.1447 182.643 44.0881 181.002 44.1256Z"
+        android:fillColor="#FEA3C6"
+        android:strokeColor="#000000"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+
+    <!-- Контурные линии (детали) -->
+    <path
+        android:pathData="M70.002 126.002V134.502"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M43.002 147.502C54.1853 154.194 60.567 154.125 72.002 147.502"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M46.002 126.002V134.502"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M124.002 73.5018C135.453 67.2052 141.773 67.5254 153.002 73.5018"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M146.502 49.0018L156.502 44.5018"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M151.002 55.0018V49.5018M131.002 49.0018L121.002 44.5018"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M126.502 55.0018L127.002 48.5018"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M46.002 47.5018V55.0018"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M70.002 47.5018V55.0018"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M44.002 71.0402C53.2546 68.4909 59.4556 68.1588 72.002 71.0402"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M127.002 124.002V131.502"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M151.002 124.002V131.502"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <path
+        android:pathData="M124.502 145.002C135.556 150.884 141.716 151.145 152.502 145.002"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+</vector>
