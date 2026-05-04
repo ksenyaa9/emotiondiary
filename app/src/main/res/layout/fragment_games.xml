@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FAF6F5"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Заголовок с кнопкой назад -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="24dp">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_arrow_left"
+                android:contentDescription="Назад" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Мини-игры"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:textColor="#151515"
+                android:fontFamily="@font/tt_travels" />
+
+            <View
+                android:layout_width="40dp"
+                android:layout_height="40dp" />
+
+        </LinearLayout>
+
+        <!-- Приветствие -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Выберите игру для поднятия настроения!"
+            android:textSize="16sp"
+            android:textColor="#666666"
+            android:layout_marginBottom="24dp"
+            android:fontFamily="@font/tt_travels"/>
+
+        <!-- Игра "Блок-Баста" -->
+        <LinearLayout
+            android:id="@+id/game_block_buster"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/rounded_calendar_bg"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Блок-Баста"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/tt_travels"
+                android:textColor="#151515"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Разбейте блоки и поднимите себе настроение!"
+                android:textSize="14sp"
+                android:textColor="#666666"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/tt_travels"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="🎮 Простая и увлекательная игра"
+                android:textSize="12sp"
+                android:textColor="#4CAF50"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/tt_travels"/>
+
+        </LinearLayout>
+
+        <!-- Игра "Расслабление" (заглушка для будущих игр) -->
+        <LinearLayout
+            android:id="@+id/game_relax"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/rounded_calendar_bg"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:alpha="0.7">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Расслабление"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/tt_travels"
+                android:textColor="#151515"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Дыхательные упражнения и медитация"
+                android:textSize="14sp"
+                android:textColor="#666666"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/tt_travels"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Скоро..."
+                android:textSize="12sp"
+                android:textColor="#FF9800"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/tt_travels"/>
+
+        </LinearLayout>
+
+        <!-- Сообщение о скором появлении -->
+        <TextView
+            android:id="@+id/coming_soon_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎮 Эта игра появится в ближайшем обновлении!"
+            android:textSize="14sp"
+            android:textColor="#2196F3"
+            android:gravity="center"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/tt_travels"
+            android:visibility="gone"/>
+
+        <!-- Информация об играх -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="💡 Игры помогают отвлечься и поднять настроение. Регулярные игровые сессии улучшают концентрацию и снижают стресс."
+            android:textSize="12sp"
+            android:textColor="#666666"
+            android:layout_marginTop="32dp"
+            android:padding="16dp"
+            android:background="@drawable/rounded_calendar_bg"
+            android:fontFamily="@font/tt_travels"/>
+
+    </LinearLayout>
+</ScrollView>
