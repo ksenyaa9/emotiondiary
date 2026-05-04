@@ -1,0 +1,50 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="134dp"
+    android:height="134dp"
+    android:viewportWidth="134"
+    android:viewportHeight="134">
+
+    <!-- Голова -->
+    <path
+        android:pathData="M67,67m-64.75,0a64.75,64.75 0 1,1 129.5,0a64.75,64.75 0 1,1 -129.5,0"
+        android:fillColor="#FFB19A"
+        android:strokeColor="#994C35"
+        android:strokeWidth="4.5"/>
+
+    <!-- Правый глаз -->
+    <path
+        android:pathData="M107,58.5c0,4.694 -3.806,8.5 -8.5,8.5c-4.694,0 -8.5,-3.806 -8.5,-8.5c0,-4.694 3.806,-8.5 8.5,-8.5c4.694,0 8.5,3.806 8.5,8.5z"
+        android:fillColor="#994C35"/>
+
+    <!-- Левый глаз -->
+    <path
+        android:pathData="M49.872,58.609c0,4.694 -3.806,8.5 -8.5,8.5c-4.694,0 -8.5,-3.806 -8.5,-8.5c0,-4.694 3.806,-8.5 8.5,-8.5c4.694,0 8.5,3.806 8.5,8.5z"
+        android:fillColor="#994C35"/>
+
+    <!-- Верхняя линия рта -->
+    <path
+        android:pathData="M46,83L95,83"
+        android:strokeColor="#994C35"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <!-- Нижняя линия рта -->
+    <path
+        android:pathData="M58,92L81,92"
+        android:strokeColor="#B77E6D"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <!-- Блик правого глаза -->
+    <path
+        android:pathData="M100.5,56.5c1.381,0 2.5,1.119 2.5,2.5c0,1.381 -1.119,2.5 -2.5,2.5c-1.381,0 -2.5,-1.119 -2.5,-2.5c0,-1.381 1.119,-2.5 2.5,-2.5z"
+        android:fillColor="#F4EDF6"/>
+
+    <!-- Блик левого глаза -->
+    <path
+        android:pathData="M43.5,56.5c1.381,0 2.5,1.119 2.5,2.5c0,1.381 -1.119,2.5 -2.5,2.5c-1.381,0 -2.5,-1.119 -2.5,-2.5c0,-1.381 1.119,-2.5 2.5,-2.5z"
+        android:fillColor="#F4EDF6"/>
+
+</vector>

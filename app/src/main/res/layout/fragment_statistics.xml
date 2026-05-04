@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#C2CEEE"
+    android:padding="16dp"
+    android:fillViewport="true"
+    android:fontFamily="@font/tt_travels">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:fontFamily="@font/tt_travels">
+
+        <!-- Заголовок -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Статистика"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#151515"
+            android:fontFamily="@font/tt_travels"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Переключатель периода -->
+        <LinearLayout
+            android:id="@+id/period_selector"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:fontFamily="@font/tt_travels"
+            android:background="#C2CEEE"
+            android:padding="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:gravity="center"
+                android:text="Неделя"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:tag="week"
+                android:fontFamily="@font/tt_travels"
+                android:background="@drawable/period_selected_bg"
+                android:textColor="@android:color/white" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:gravity="center"
+                android:text="Месяц"
+                android:textSize="14sp"
+                android:fontFamily="@font/tt_travels"
+                android:textStyle="bold"
+                android:tag="month"
+                android:background="@drawable/period_unselected_bg"
+                android:textColor="#666666" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Год"
+                android:fontFamily="@font/tt_travels"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:tag="year"
+                android:background="@drawable/period_unselected_bg"
+                android:textColor="#666666" />
+
+        </LinearLayout>
+
+        <!-- Период с стрелками -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="@drawable/rounded_statistics_bg"
+            android:fontFamily="@font/tt_travels"
+            android:layout_marginBottom="24dp">
+
+            <ImageView
+                android:id="@+id/arrow_left"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_arrow_left"
+                android:layout_marginEnd="16dp"
+                android:contentDescription="Предыдущий период" />
+
+            <TextView
+                android:id="@+id/period_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="17 - 23 март 2025"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/tt_travels"
+                android:textColor="#151515" />
+
+            <ImageView
+                android:id="@+id/arrow_right"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_arrow_right"
+                android:layout_marginStart="16dp"
+                android:fontFamily="@font/tt_travels"
+                android:contentDescription="Следующий период" />
+
+        </LinearLayout>
+
+        <!-- Заголовок графика -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="График настроения"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#151515"
+            android:gravity="center"
+            android:fontFamily="@font/tt_travels"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Линейный график со смайликами -->
+        <com.example.emotiondiary.LineChartView
+            android:id="@+id/line_chart"
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:background="@drawable/rounded_statistics_bg"
+            android:padding="8dp"
+            android:fontFamily="@font/tt_travels"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Заголовок процентов -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Среднее настроение"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#151515"
+            android:gravity="center"
+            android:fontFamily="@font/tt_travels"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ДОБАВЛЕН КОНТЕЙНЕР ДЛЯ СРЕДНЕГО НАСТРОЕНИЯ -->
+        <LinearLayout
+            android:id="@+id/mood_percentage_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+
+            android:gravity="center"
+            android:fontFamily="@font/tt_travels"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Если нет данных -->
+        <TextView
+            android:id="@+id/empty_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="За этот период пока нет записей настроения"
+            android:textSize="16sp"
+            android:textColor="#666666"
+            android:gravity="center"
+            android:padding="32dp"
+            android:fontFamily="@font/tt_travels"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</ScrollView>

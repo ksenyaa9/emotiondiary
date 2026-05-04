@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/rounded_calendar_bg"
+    android:padding="16dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Первая строка: дата и кнопка удаления -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <!-- Дата и время -->
+        <TextView
+            android:id="@+id/gratitude_date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="4 НОЯБРЯ 2025, 00:00"
+            android:textColor="#151515"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Кнопка удаления -->
+        <ImageButton
+            android:id="@+id/btn_delete"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_delete"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Удалить"
+            android:layout_marginStart="8dp" />
+
+    </LinearLayout>
+
+    <!-- Текст благодарности -->
+    <TextView
+        android:id="@+id/gratitude_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="текст из первого вопроса"
+        android:textColor="#666666"
+        android:textSize="14sp"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/tt_travels" />
+
+</LinearLayout>

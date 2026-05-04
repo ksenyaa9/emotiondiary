@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FAF6F5"
+    android:padding="16dp"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Заголовок с кнопкой назад -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="24dp">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_arrow_left"
+                android:contentDescription="Назад" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Благодарность"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:textColor="#151515"
+                android:fontFamily="@font/tt_travels" />
+
+            <View
+                android:layout_width="40dp"
+                android:layout_height="40dp" />
+
+        </LinearLayout>
+
+        <!-- Выбор даты -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Дата"
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/tt_travels" />
+
+        <TextView
+            android:id="@+id/tv_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/rounded_edittext_bg"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Вопрос 1 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="За что я благодарна сегодняшний день?"
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/tt_travels" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_question1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="3"
+            android:gravity="top"
+            android:background="@drawable/rounded_edittext_bg"
+            android:padding="16dp"
+            android:textColor="#151515"
+            android:textSize="14sp"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Вопрос 2 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Кто улучшил мой день сегодня? Как это было?"
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/tt_travels" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_question2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="3"
+            android:gravity="top"
+            android:background="@drawable/rounded_edittext_bg"
+            android:padding="16dp"
+            android:textColor="#151515"
+            android:textSize="14sp"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Вопрос 3 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Благодаря этому человеку я чувствую себя..."
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/tt_travels" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_question3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="2"
+            android:gravity="top"
+            android:background="@drawable/rounded_edittext_bg"
+            android:padding="16dp"
+            android:textColor="#151515"
+            android:textSize="14sp"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Вопрос 4 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Какой урок я могу вынести из сегодняшних событий?"
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/tt_travels" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_question4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="2"
+            android:gravity="top"
+            android:background="@drawable/rounded_edittext_bg"
+            android:padding="16dp"
+            android:textColor="#151515"
+            android:textSize="14sp"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Вопрос 5 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Кто вдохновил меня сегодня?"
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/tt_travels" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_question5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="2"
+            android:gravity="top"
+            android:background="@drawable/rounded_edittext_bg"
+            android:padding="16dp"
+            android:textColor="#151515"
+            android:textSize="14sp"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Вопрос 6 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Кто поддержал меня или помог мне сегодня?"
+            android:textSize="16sp"
+            android:textColor="#151515"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/tt_travels" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_question6"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="2"
+            android:gravity="top"
+            android:background="@drawable/rounded_edittext_bg"
+            android:padding="16dp"
+            android:textColor="#151515"
+            android:textSize="14sp"
+            android:fontFamily="@font/tt_travels" />
+
+        <!-- Добавьте эту кнопку перед кнопкой сохранения -->
+
+        <Button
+            android:id="@+id/btn_delete"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:text="Удалить"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/button_delete_bg"
+            android:visibility="gone"
+            android:fontFamily="@font/tt_travels"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Кнопка сохранения -->
+        <Button
+            android:id="@+id/btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="24dp"
+            android:text="Сохранить"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/button_continue_bg"
+            android:fontFamily="@font/tt_travels"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+</ScrollView>

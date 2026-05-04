@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="134dp"
+    android:height="134dp"
+    android:viewportWidth="134"
+    android:viewportHeight="134">
+
+    <!-- Голова -->
+    <path
+        android:pathData="M67,2.25c35.76,0 64.75,28.9896 64.75,64.75c0,35.7604 -28.99,64.75 -64.75,64.75c-35.7604,0 -64.75,-28.9896 -64.75,-64.75c0,-35.7604 28.9896,-64.75 64.75,-64.75z"
+        android:fillColor="#498EBC"
+        android:strokeColor="#1F5172"
+        android:strokeWidth="4.5"/>
+
+    <!-- Правая бровь/глаз -->
+    <path
+        android:pathData="M107.5,48c-10.794,0.171 -15.48,1.948 -22.5,6.759c12.081,0.738 18.165,2.375 28,7.241"
+        android:strokeColor="#1F5172"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <!-- Левая бровь/глаз -->
+    <path
+        android:pathData="M27,48c10.794,0.177 15.48,2.017 22.5,7c-12.081,0.764 -18.165,2.46 -28,7.5"
+        android:strokeColor="#1F5172"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+    <!-- Нос и рот -->
+    <path
+        android:pathData="M80.5,33c5.86,6.994 11.62,8.569 27,6.5M54,33c-2.759,5.215 -10.134,9.476 -25.5,6.5M44.5,95c9.708,-21.092 36.873,-19.626 50,0"
+        android:strokeColor="#1F5172"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+
+</vector>
