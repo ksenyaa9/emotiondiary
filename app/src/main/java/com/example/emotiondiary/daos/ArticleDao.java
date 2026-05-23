@@ -1,4 +1,4 @@
-package com.example.emotiondiary.daos;
+/*package com.example.emotiondiary.daos;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
@@ -30,4 +30,4 @@ public interface ArticleDao {
 
     @Query("SELECT DISTINCT category FROM articles")
     List<String> getCategories();
-}
+}*/

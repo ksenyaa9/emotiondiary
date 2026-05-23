@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import android.util.Log;
+import java.util.Calendar;
 
 public class DayDetailFragment extends Fragment {
 
@@ -23,7 +24,7 @@ public class DayDetailFragment extends Fragment {
     private String selectedMoodType;
     private int day, month, year;
     private Button btnContinue;
-    private int existingMoodEntryId = -1; // ★ ДОБАВЛЕНО ПОЛЕ ДЛЯ ID СУЩЕСТВУЮЩЕЙ ЗАПИСИ
+    private int existingMoodEntryId = -1;
 
     public static DayDetailFragment newInstance(int day, int month, int year) {
         DayDetailFragment fragment = new DayDetailFragment();
@@ -53,14 +54,21 @@ public class DayDetailFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_day_detail, container, false);
 
         try {
-            // Устанавливаем дату
             TextView tvFullDate = view.findViewById(R.id.tv_full_date);
             String[] months = {"Января", "Февраля", "Марта", "Апреля", "Мая", "Июня",
                     "Июля", "Августа", "Сентября", "Октября", "Ноября", "Декабря"};
             String fullDateStr = day + " " + months[month];
             tvFullDate.setText(fullDateStr);
 
-            // Обработка кнопки назад
+            // ★ ЗАПРЕТ НА БУДУЩИЕ ДАТЫ
+            if (isFutureDate(day, month, year)) {
+                disableMoodSelection(view);
+                btnContinue = view.findViewById(R.id.btn_continue);
+                if (btnContinue != null) btnContinue.setVisibility(View.GONE);
+                Toast.makeText(getContext(), "Нельзя создавать записи на будущие даты", Toast.LENGTH_LONG).show();
+                return view;
+            }
+
             ImageButton btnBack = view.findViewById(R.id.btn_back);
             if (btnBack != null) {
                 btnBack.setOnClickListener(v -> {
@@ -74,10 +82,8 @@ public class DayDetailFragment extends Fragment {
                 });
             }
 
-            // Обработка выбора эмоций
             setupMoodSelection(view);
 
-            // Обработка кнопки продолжить
             btnContinue = view.findViewById(R.id.btn_continue);
             if (btnContinue != null) {
                 btnContinue.setOnClickListener(v -> {
@@ -89,7 +95,6 @@ public class DayDetailFragment extends Fragment {
                 });
             }
 
-            // Проверяем существующую запись
             checkExistingMoodEntry();
 
         } catch (Exception e) {
@@ -100,6 +105,30 @@ public class DayDetailFragment extends Fragment {
         return view;
     }
 
+    // ★ Проверка, является ли дата будущей
+    private boolean isFutureDate(int day, int month, int year) {
+        Calendar today = Calendar.getInstance();
+        Calendar selected = Calendar.getInstance();
+        selected.set(year, month, day);
+        selected.set(Calendar.HOUR_OF_DAY, 0);
+        selected.set(Calendar.MINUTE, 0);
+        selected.set(Calendar.SECOND, 0);
+        today.set(Calendar.HOUR_OF_DAY, 0);
+        today.set(Calendar.MINUTE, 0);
+        today.set(Calendar.SECOND, 0);
+        return selected.after(today);
+    }
+
+    // ★ Блокировка всех элементов выбора эмоций
+    private void disableMoodSelection(View view) {
+        int[] moodIds = {R.id.mood_excellent, R.id.mood_good, R.id.mood_normal,
+                R.id.mood_bad, R.id.mood_terrible};
+        for (int id : moodIds) {
+            View moodView = view.findViewById(id);
+            if (moodView != null) moodView.setEnabled(false);
+        }
+    }
+
     private void checkExistingMoodEntry() {
         new Thread(() -> {
             try {
@@ -108,15 +137,10 @@ public class DayDetailFragment extends Fragment {
 
                 if (getActivity() != null && existingEntry != null) {
                     getActivity().runOnUiThread(() -> {
-                        // ★ СОХРАНЯЕМ ID СУЩЕСТВУЮЩЕЙ ЗАПИСИ
                         existingMoodEntryId = existingEntry.getId();
-
-                        // Если запись существует, автоматически выбираем соответствующую эмоцию
                         selectedMoodType = existingEntry.getMoodType();
                         highlightSelectedMood(selectedMoodType);
-                        btnContinue.setVisibility(View.VISIBLE);
-
-                        // Показываем сообщение, что запись будет редактироваться
+                        if (btnContinue != null) btnContinue.setVisibility(View.VISIBLE);
                         Toast.makeText(getContext(), "Редактирование существующей записи", Toast.LENGTH_SHORT).show();
                     });
                 }
@@ -127,41 +151,26 @@ public class DayDetailFragment extends Fragment {
     }
 
     private void setupMoodSelection(View view) {
-        int[] moodIds = {
-                R.id.mood_excellent,
-                R.id.mood_good,
-                R.id.mood_normal,
-                R.id.mood_bad,
-                R.id.mood_terrible
-        };
+        int[] moodIds = {R.id.mood_excellent, R.id.mood_good, R.id.mood_normal,
+                R.id.mood_bad, R.id.mood_terrible};
 
         for (int moodId : moodIds) {
             View moodLayout = view.findViewById(moodId);
             if (moodLayout != null) {
                 moodLayout.setOnClickListener(v -> {
                     try {
-                        // Сбрасываем выделение у всех
                         for (int id : moodIds) {
                             View otherMood = view.findViewById(id);
                             if (otherMood != null) {
                                 otherMood.setBackgroundResource(android.R.color.transparent);
                             }
                         }
-
-                        // Выделяем выбранную эмоцию
                         v.setBackgroundResource(R.drawable.mood_selected_bg);
-
-                        // Сохраняем выбранную эмоцию
                         selectedMoodType = getMoodTypeFromId(moodId);
                         Log.d(TAG, "Selected mood: " + selectedMoodType);
-
-                        // Показываем кнопку продолжить
-                        if (btnContinue != null) {
-                            btnContinue.setVisibility(View.VISIBLE);
-                        }
+                        if (btnContinue != null) btnContinue.setVisibility(View.VISIBLE);
                     } catch (Exception e) {
                         Log.e(TAG, "Error in mood selection: " + e.getMessage());
-                        e.printStackTrace();
                     }
                 });
             }
@@ -188,45 +197,27 @@ public class DayDetailFragment extends Fragment {
     }
 
     private String getMoodTypeFromId(int moodId) {
-        if (moodId == R.id.mood_excellent) {
-            return "excellent";
-        } else if (moodId == R.id.mood_good) {
-            return "good";
-        } else if (moodId == R.id.mood_normal) {
-            return "normal";
-        } else if (moodId == R.id.mood_bad) {
-            return "bad";
-        } else if (moodId == R.id.mood_terrible) {
-            return "terrible";
-        }
+        if (moodId == R.id.mood_excellent) return "excellent";
+        if (moodId == R.id.mood_good) return "good";
+        if (moodId == R.id.mood_normal) return "normal";
+        if (moodId == R.id.mood_bad) return "bad";
+        if (moodId == R.id.mood_terrible) return "terrible";
         return null;
     }
 
     private void openMoodDetailFragment() {
         try {
             if (selectedMoodType == null || selectedMoodType.isEmpty()) {
-                Log.e(TAG, "selectedMoodType is null or empty");
                 Toast.makeText(getContext(), "Пожалуйста, выберите эмоцию", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            // ★ ВАЖНО: Если есть ID существующей записи, используем метод для редактирования
-            com.example.emotiondiary.MoodDetailFragment fragment;
-
+            MoodDetailFragment fragment;
             if (existingMoodEntryId != -1) {
-                fragment = com.example.emotiondiary.MoodDetailFragment.newInstanceForEdit(
-                        existingMoodEntryId, // ★ ПЕРЕДАЕМ ID СУЩЕСТВУЮЩЕЙ ЗАПИСИ
-                        day, month, year,
-                        selectedMoodType,
-                        "calendar"
-                );
+                fragment = MoodDetailFragment.newInstanceForEdit(
+                        existingMoodEntryId, day, month, year, selectedMoodType, "calendar");
             } else {
-                // Для новой записи
-                fragment = com.example.emotiondiary.MoodDetailFragment.newInstance(
-                        day, month, year,
-                        selectedMoodType,
-                        "calendar"
-                );
+                fragment = MoodDetailFragment.newInstance(day, month, year, selectedMoodType, "calendar");
             }
 
             if (getActivity() != null && getActivity().getSupportFragmentManager() != null) {
@@ -235,14 +226,11 @@ public class DayDetailFragment extends Fragment {
                         .replace(R.id.fragment_container, fragment)
                         .addToBackStack("mood_detail")
                         .commit();
-                Log.d(TAG, "Fragment transaction completed successfully");
             } else {
-                Log.e(TAG, "Activity or FragmentManager is null");
                 Toast.makeText(getContext(), "Ошибка: нельзя открыть экран", Toast.LENGTH_SHORT).show();
             }
         } catch (Exception e) {
             Log.e(TAG, "Error opening mood detail: " + e.getMessage());
-            e.printStackTrace();
             Toast.makeText(getContext(), "Ошибка открытия экрана: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }

@@ -3,8 +3,8 @@ package com.example.emotiondiary.entities;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
+import androidx.room.Ignore;        // ← добавить импорт
 import com.example.emotiondiary.database.Converters;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -26,6 +26,7 @@ public class MoodEntry {
     private Date createdAt;
     private Date updatedAt;
 
+    // Основной конструктор
     public MoodEntry(int day, int month, int year, String moodType, String title,
                      String description, List<String> imagePaths, String audioPath) {
         this.day = day;
@@ -40,7 +41,12 @@ public class MoodEntry {
         this.updatedAt = new Date();
     }
 
-    // Геттеры и сеттеры
+    // ★ Пустой конструктор, помечаем @Ignore (если не нужен – удалите)
+    @Ignore
+    public MoodEntry() {
+    }
+
+    // Геттеры
     public int getId() { return id; }
     public int getDay() { return day; }
     public int getMonth() { return month; }
@@ -53,6 +59,7 @@ public class MoodEntry {
     public Date getCreatedAt() { return createdAt; }
     public Date getUpdatedAt() { return updatedAt; }
 
+    // Сеттеры
     public void setId(int id) { this.id = id; }
     public void setDay(int day) { this.day = day; }
     public void setMonth(int month) { this.month = month; }

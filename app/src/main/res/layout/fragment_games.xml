@@ -40,7 +40,6 @@
             <View
                 android:layout_width="40dp"
                 android:layout_height="40dp" />
-
         </LinearLayout>
 
         <!-- Приветствие -->
@@ -91,10 +90,49 @@
                 android:textColor="#4CAF50"
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/tt_travels"/>
-
         </LinearLayout>
 
-        <!-- Игра "Расслабление" (заглушка для будущих игр) -->
+        <!-- Игра "Тетрис" (НОВАЯ) -->
+        <LinearLayout
+            android:id="@+id/game_tetris"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/rounded_calendar_bg"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Тетрис"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/tt_travels"
+                android:textColor="#151515"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Классическая игра на внимание и реакцию"
+                android:textSize="14sp"
+                android:textColor="#666666"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/tt_travels"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="🧩 Собирайте линии и повышайте уровень"
+                android:textSize="12sp"
+                android:textColor="#9C27B0"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/tt_travels"/>
+        </LinearLayout>
+
+        <!-- Игра "Расслабление" -->
         <LinearLayout
             android:id="@+id/game_relax"
             android:layout_width="match_parent"
@@ -133,7 +171,6 @@
                 android:textColor="#FF9800"
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/tt_travels"/>
-
         </LinearLayout>
 
         <!-- Игра ColorShift -->
@@ -174,21 +211,7 @@
                 android:textColor="#9C27B0"
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/tt_travels"/>
-
         </LinearLayout>
-
-        <!-- Сообщение о скором появлении -->
-        <TextView
-            android:id="@+id/coming_soon_message"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="🎮 Эта игра появится в ближайшем обновлении!"
-            android:textSize="14sp"
-            android:textColor="#2196F3"
-            android:gravity="center"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/tt_travels"
-            android:visibility="gone"/>
 
         <!-- Информация об играх -->
         <TextView
@@ -201,6 +224,5 @@
             android:padding="16dp"
             android:background="@drawable/rounded_calendar_bg"
             android:fontFamily="@font/tt_travels"/>
-
     </LinearLayout>
 </ScrollView>

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">EmotionThreads</string>
+    <string name="tetris">Тетрис</string>
 </resources>

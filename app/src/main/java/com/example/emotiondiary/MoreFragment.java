@@ -19,7 +19,7 @@ public class MoreFragment extends Fragment {
 
     private Switch switchBackup;
     private AppRepository repository;
-    private LinearLayout articlesLayout;
+    private LinearLayout notesLayout;        // вместо articlesLayout
     private LinearLayout passwordLayout;
 
     @Override
@@ -40,18 +40,16 @@ public class MoreFragment extends Fragment {
 
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreateView: " + e.getMessage(), e);
-            // Возвращаем простой View в случае ошибки
             return createErrorView();
         }
     }
 
     private void initViews(View view) {
         try {
-            articlesLayout = view.findViewById(R.id.layout_articles);
+            notesLayout = view.findViewById(R.id.layout_notes);      // изменён id
             passwordLayout = view.findViewById(R.id.layout_password);
             switchBackup = view.findViewById(R.id.switch_backup);
 
-            // Получаем репозиторий
             if (getActivity() != null) {
                 MainApplication app = (MainApplication) getActivity().getApplicationContext();
                 repository = app.getRepository();
@@ -67,26 +65,24 @@ public class MoreFragment extends Fragment {
 
     private void setupClickListeners(View view) {
         try {
-            // Статьи - открываем фрагмент статей
-            if (articlesLayout != null) {
-                articlesLayout.setOnClickListener(v -> {
+            // Заметки (вместо статей)
+            if (notesLayout != null) {
+                notesLayout.setOnClickListener(v -> {
                     try {
-                        ArticlesFragment articlesFragment = new ArticlesFragment();
+                        NotesFragment notesFragment = new NotesFragment();
                         getParentFragmentManager().beginTransaction()
-                                .replace(R.id.fragment_container, articlesFragment)
-                                .addToBackStack("more_to_articles")
+                                .replace(R.id.fragment_container, notesFragment)
+                                .addToBackStack("more_to_notes")
                                 .commit();
-                        Log.d(TAG, "Opened ArticlesFragment");
+                        Log.d(TAG, "Opened NotesFragment");
                     } catch (Exception e) {
-                        Log.e(TAG, "Error opening ArticlesFragment: " + e.getMessage());
-                        showToast("Ошибка открытия статей");
+                        Log.e(TAG, "Error opening NotesFragment: " + e.getMessage());
+                        showToast("Ошибка открытия заметок");
                     }
                 });
             }
 
             // Пароль (PIN)
-            // В методе setupClickListeners замените обработчик для passwordLayout:
-
             if (passwordLayout != null) {
                 passwordLayout.setOnClickListener(v -> {
                     try {
@@ -94,7 +90,6 @@ public class MoreFragment extends Fragment {
                         pinDialog.setOnPinSetListener(success -> {
                             if (success) {
                                 showToast("Настройки PIN-кода обновлены");
-                                // Обновляем состояние приложения, если нужно
                             }
                         });
                         pinDialog.show(getParentFragmentManager(), "pin_setup_dialog");
@@ -107,12 +102,7 @@ public class MoreFragment extends Fragment {
 
             // Резервное копирование
             if (switchBackup != null) {
-                switchBackup.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                        handleBackupSetting(isChecked);
-                    }
-                });
+                switchBackup.setOnCheckedChangeListener((buttonView, isChecked) -> handleBackupSetting(isChecked));
             }
 
             Log.d(TAG, "Click listeners setup successfully");
@@ -129,16 +119,12 @@ public class MoreFragment extends Fragment {
                     AppSettings settings = repository.getSettings();
                     if (settings != null) {
                         if (isEnabled && (settings.getBackupEmail() == null || settings.getBackupEmail().isEmpty())) {
-                            // Показываем диалог для ввода email
                             if (getActivity() != null) {
-                                getActivity().runOnUiThread(() -> {
-                                    showBackupEmailDialog(settings);
-                                });
+                                getActivity().runOnUiThread(() -> showBackupEmailDialog(settings));
                             }
                         } else {
                             settings.setBackupEnabled(isEnabled);
                             repository.updateSettings(settings);
-
                             if (getActivity() != null) {
                                 getActivity().runOnUiThread(() -> {
                                     if (isEnabled) {
@@ -155,8 +141,7 @@ public class MoreFragment extends Fragment {
                 } catch (Exception e) {
                     Log.e(TAG, "Error handling backup setting: " + e.getMessage(), e);
                     if (getActivity() != null) {
-                        getActivity().runOnUiThread(() ->
-                                showToast("Ошибка настройки резервного копирования"));
+                        getActivity().runOnUiThread(() -> showToast("Ошибка настройки резервного копирования"));
                     }
                 }
             }).start();
@@ -168,16 +153,11 @@ public class MoreFragment extends Fragment {
 
     private void showBackupEmailDialog(AppSettings settings) {
         try {
-            BackupEmailDialog dialog = new BackupEmailDialog(new BackupEmailDialog.OnEmailSetListener() {
-                @Override
-                public void onEmailSet(String email) {
-                    // Сохраняем email и включаем резервное копирование
-                    settings.setBackupEmail(email);
-                    settings.setBackupEnabled(true);
-                    repository.updateSettings(settings);
-
-                    showToast("Резервное копирование включено для email: " + email);
-                }
+            BackupEmailDialog dialog = new BackupEmailDialog(email -> {
+                settings.setBackupEmail(email);
+                settings.setBackupEnabled(true);
+                repository.updateSettings(settings);
+                showToast("Резервное копирование включено для email: " + email);
             });
             dialog.show(getParentFragmentManager(), "backup_email_dialog");
         } catch (Exception e) {

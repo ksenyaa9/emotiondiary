@@ -1,4 +1,4 @@
-package com.example.emotiondiary.entities;
+/*package com.example.emotiondiary.entities;
 
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -48,4 +48,4 @@ public class Article {
     public void setImagePath(String imagePath) { this.imagePath = imagePath; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
     public void setFavorite(boolean favorite) { isFavorite = favorite; }
-}
+}*/

@@ -3,6 +3,7 @@ package com.example.emotiondiary.entities;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
+import androidx.room.Ignore;        // ← добавить импорт
 import java.util.Date;
 
 @Entity(tableName = "gratitude_entries")
@@ -22,6 +23,7 @@ public class GratitudeEntry {
     public String question6;
     public Date createdAt;
 
+    // Основной конструктор, используемый Room
     public GratitudeEntry(int day, int month, int year,
                           String question1, String question2, String question3,
                           String question4, String question5, String question6) {
@@ -37,6 +39,13 @@ public class GratitudeEntry {
         this.createdAt = new Date();
     }
 
+    // ★ Пустой конструктор, необходимый Room для некоторых операций, помечаем @Ignore
+    // Если вы не используете пустой конструктор, можете удалить этот метод.
+    @Ignore
+    public GratitudeEntry() {
+    }
+
+    // Геттеры
     public int getId() { return id; }
     public int getDay() { return day; }
     public int getMonth() { return month; }
@@ -49,7 +58,7 @@ public class GratitudeEntry {
     public String getQuestion6() { return question6; }
     public Date getCreatedAt() { return createdAt; }
 
-    // ★ ДОБАВЬТЕ ЭТИ СЕТТЕРЫ ★
+    // Сеттеры
     public void setId(int id) { this.id = id; }
     public void setDay(int day) { this.day = day; }
     public void setMonth(int month) { this.month = month; }

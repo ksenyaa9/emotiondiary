@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -21,12 +20,17 @@ public class GamesFragment extends Fragment {
         ImageButton btnBack = view.findViewById(R.id.btn_back);
         btnBack.setOnClickListener(v -> getParentFragmentManager().popBackStack());
 
+        // Существующие игры
         view.findViewById(R.id.game_block_buster).setOnClickListener(v ->
                 replaceWith(new BlockBusterFragment()));
         view.findViewById(R.id.game_relax).setOnClickListener(v ->
                 replaceWith(new RelaxationFragment()));
         view.findViewById(R.id.game_color_shift).setOnClickListener(v ->
                 replaceWith(new ColorShiftFragment()));
+
+        // ★ НОВАЯ ИГРА – ТЕТРИС ★
+        view.findViewById(R.id.game_tetris).setOnClickListener(v ->
+                replaceWith(new TetrisFragment()));
 
         return view;
     }
