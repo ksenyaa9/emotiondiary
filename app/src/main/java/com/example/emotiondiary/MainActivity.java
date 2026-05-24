@@ -1,10 +1,10 @@
 package com.example.emotiondiary;
 
 import android.os.Bundle;
+import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import android.view.View;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -43,15 +43,24 @@ public class MainActivity extends AppCompatActivity {
                     .commit();
         }
 
-        // Слушатель стека, чтобы автоматически показывать навигацию при возврате
+        // Слушатель для автоматического скрытия/показа навигации
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-            if (current instanceof FullScreenImageFragment) {
+            if (shouldHideNavigation(current)) {
                 bottomNav.setVisibility(View.GONE);
             } else {
                 bottomNav.setVisibility(View.VISIBLE);
             }
         });
+    }
+
+    private boolean shouldHideNavigation(Fragment fragment) {
+        // Список фрагментов, где нижнее меню должно быть скрыто
+        return fragment instanceof FullScreenImageFragment ||
+                fragment instanceof BlockBusterFragment ||
+                fragment instanceof TetrisFragment ||
+                fragment instanceof BalloonPoppingFragment ||
+                fragment instanceof RelaxationFragment;
     }
 
     public void setBottomNavVisibility(boolean visible) {

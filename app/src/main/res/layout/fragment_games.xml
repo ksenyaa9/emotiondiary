@@ -92,7 +92,47 @@
                 android:fontFamily="@font/tt_travels"/>
         </LinearLayout>
 
-        <!-- Игра "Тетрис" (НОВАЯ) -->
+        <!-- Новая игра "Лопни шарик" -->
+        <LinearLayout
+            android:id="@+id/game_balloon_popping"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/rounded_calendar_bg"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Лопни шарик"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/tt_travels"
+                android:textColor="#151515"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Лопайте шарики, поднимающиеся снизу!"
+                android:textSize="14sp"
+                android:textColor="#666666"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/tt_travels"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="🎈 С каждым уровнем цель удваивается"
+                android:textSize="12sp"
+                android:textColor="#9C27B0"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/tt_travels"/>
+        </LinearLayout>
+
+        <!-- Игра "Тетрис" -->
         <LinearLayout
             android:id="@+id/game_tetris"
             android:layout_width="match_parent"
@@ -132,7 +172,7 @@
                 android:fontFamily="@font/tt_travels"/>
         </LinearLayout>
 
-        <!-- Игра "Расслабление" -->
+        <!-- Игра "Расслабление" (можно оставить, но она в разработке) -->
         <LinearLayout
             android:id="@+id/game_relax"
             android:layout_width="match_parent"
@@ -169,46 +209,6 @@
                 android:text="Скоро..."
                 android:textSize="12sp"
                 android:textColor="#FF9800"
-                android:layout_marginTop="8dp"
-                android:fontFamily="@font/tt_travels"/>
-        </LinearLayout>
-
-        <!-- Игра ColorShift -->
-        <LinearLayout
-            android:id="@+id/game_color_shift"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/rounded_calendar_bg"
-            android:padding="16dp"
-            android:clickable="true"
-            android:focusable="true">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="ColorShift"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/tt_travels"
-                android:textColor="#151515"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Соберите градиент из перепутанных цветовых плиток"
-                android:textSize="14sp"
-                android:textColor="#666666"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/tt_travels"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="🎨 Головоломка на внимательность"
-                android:textSize="12sp"
-                android:textColor="#9C27B0"
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/tt_travels"/>
         </LinearLayout>

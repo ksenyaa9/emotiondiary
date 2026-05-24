@@ -20,17 +20,21 @@ public class GamesFragment extends Fragment {
         ImageButton btnBack = view.findViewById(R.id.btn_back);
         btnBack.setOnClickListener(v -> getParentFragmentManager().popBackStack());
 
-        // Существующие игры
+        // Блок-Баста
         view.findViewById(R.id.game_block_buster).setOnClickListener(v ->
                 replaceWith(new BlockBusterFragment()));
-        view.findViewById(R.id.game_relax).setOnClickListener(v ->
-                replaceWith(new RelaxationFragment()));
-        view.findViewById(R.id.game_color_shift).setOnClickListener(v ->
-                replaceWith(new ColorShiftFragment()));
 
-        // ★ НОВАЯ ИГРА – ТЕТРИС ★
+        // Лопни шарик
+        view.findViewById(R.id.game_balloon_popping).setOnClickListener(v ->
+                replaceWith(new BalloonPoppingFragment()));
+
+        // Тетрис – ДОБАВЛЕН
         view.findViewById(R.id.game_tetris).setOnClickListener(v ->
                 replaceWith(new TetrisFragment()));
+
+        // Расслабление
+        view.findViewById(R.id.game_relax).setOnClickListener(v ->
+                replaceWith(new RelaxationFragment()));
 
         return view;
     }
