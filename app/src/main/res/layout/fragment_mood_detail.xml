@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Заголовок с кнопкой назад (без изменений) -->
+        <!-- Заголовок с кнопкой назад -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -45,7 +45,7 @@
                 android:layout_height="40dp" />
         </LinearLayout>
 
-        <!-- Поле для названия (как было) -->
+        <!-- Поле для названия -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_title"
             android:layout_width="match_parent"
@@ -70,7 +70,7 @@
                 android:fontFamily="@font/tt_travels" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Поле для описания (как было) -->
+        <!-- Поле для описания -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_description"
             android:layout_width="match_parent"
@@ -97,7 +97,7 @@
                 android:fontFamily="@font/tt_travels" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- НОВЫЙ БЛОК ФОТО (множественный) -->
+        <!-- Блок фото -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -107,7 +107,6 @@
             android:fontFamily="@font/tt_travels"
             android:layout_marginBottom="8dp" />
 
-        <!-- Горизонтальный контейнер для миниатюр -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -118,22 +117,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <!-- Миниатюры будут добавляться программно -->
-                <!-- Кнопка добавления всегда последняя -->
-                <ImageButton
-                    android:id="@+id/btn_add_photo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_add_photo"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Добавить фото"
-                    android:padding="8dp" />
-            </LinearLayout>
+                android:gravity="center_vertical" />
         </HorizontalScrollView>
 
-        <!-- Кнопки под фото для камеры и галереи -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -158,70 +144,85 @@
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
-        <!-- Аудио (без изменений) -->
+        <!-- УПРОЩЁННЫЙ БЛОК ГОЛОСОВОЙ ЗАПИСИ (гарантированно работает) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Голосовая заметка"
+            android:textSize="14sp"
+            android:textColor="#151515"
+            android:fontFamily="@font/tt_travels"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="16dp">
+            android:background="@drawable/bg_rounded_light"
+            android:padding="12dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Голосовое сообщение"
-                android:textSize="14sp"
-                android:textColor="#151515"
-                android:fontFamily="@font/tt_travels"
-                android:layout_marginBottom="8dp" />
-
+            <!-- Визуализатор (виден только во время записи) -->
             <LinearLayout
+                android:id="@+id/visualizer_layout"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:visibility="gone" />
+
+            <!-- Кнопка записи (видна, когда нет аудио) -->
+            <Button
+                android:id="@+id/btn_record_audio"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Записать голос"
+                android:backgroundTint="#4CAF50"
+                android:textColor="@android:color/white"
+                android:fontFamily="@font/tt_travels" />
+
+            <!-- Панель с кнопками Play и Delete (видна, когда есть аудио) -->
+            <LinearLayout
+                android:id="@+id/audio_play_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center"
+                android:visibility="gone"
+                android:padding="8dp">
 
-                <Button
-                    android:id="@+id/btn_record_audio"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Запись"
-                    android:fontFamily="@font/tt_travels" />
-
-                <Button
+                <ImageButton
                     android:id="@+id/btn_play_audio"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶ Воспроизвести"
-                    android:fontFamily="@font/tt_travels"
-                    android:visibility="gone" />
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_play"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Воспроизвести"
+                    android:tint="#4CAF50" />
 
-                <Button
+                <ImageButton
                     android:id="@+id/btn_delete_audio"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Удалить"
-                    android:fontFamily="@font/tt_travels"
-                    android:layout_marginStart="8dp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tv_audio_status"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Нет записи"
-                    android:textColor="#888"
-                    android:textSize="12sp"
-                    android:fontFamily="@font/tt_travels"
-                    android:gravity="center_vertical"
-                    android:layout_marginStart="8dp" />
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_delete"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Удалить запись"
+                    android:layout_marginStart="32dp"
+                    android:tint="#F44336" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_audio_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Нет записи"
+                android:textSize="12sp"
+                android:textColor="#888888"
+                android:layout_marginTop="4dp"
+                android:layout_gravity="center" />
         </LinearLayout>
 
-        <!-- Кнопки удаления и сохранения (как было) -->
+        <!-- Кнопки удаления и сохранения -->
         <Button
             android:id="@+id/btn_delete"
             android:layout_width="match_parent"

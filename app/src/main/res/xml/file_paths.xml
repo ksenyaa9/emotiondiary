@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <cache-path name="camera_photos" path="." />
+    <!-- Папка Pictures во внешнем хранилище приложения -->
+    <external-files-path name="pictures" path="Pictures/" />
+    <!-- Папка Music для аудиозаписей (на всякий случай) -->
+    <external-files-path name="music" path="Music/" />
+    <!-- Внутреннее хранилище (если понадобится) -->
+    <files-path name="internal" path="." />
 </paths>

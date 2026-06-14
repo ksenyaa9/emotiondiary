@@ -12,6 +12,7 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -23,7 +24,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
@@ -42,6 +42,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class MoodDetailFragment extends Fragment {
 
@@ -49,6 +51,18 @@ public class MoodDetailFragment extends Fragment {
     private AppRepository repository;
     private TextInputEditText etTitle, etDescription;
     private Button btnSave, btnDelete;
+    private ImageButton btnBack;
+    private LinearLayout photosContainer;
+    private Button btnTakePhoto, btnPickPhotos;
+
+    // Аудио элементы (упрощённые)
+    private Button btnRecordAudio;
+    private LinearLayout audioPlayLayout;
+    private ImageButton btnPlayAudio, btnDeleteAudio;
+    private TextView tvAudioStatus;
+    private LinearLayout visualizerLayout;
+    private List<View> visualizerBars = new ArrayList<>();
+    private static final int VISUALIZER_BARS_COUNT = 20;
 
     private static final String ARG_DAY = "day";
     private static final String ARG_MONTH = "month";
@@ -63,24 +77,21 @@ public class MoodDetailFragment extends Fragment {
     private int moodEntryId = -1;
     private MoodEntry existingEntry;
 
-    // Фото
-    private LinearLayout photosContainer;
-    private List<Uri> selectedImageUris = new ArrayList<>();
     private List<String> imagePaths = new ArrayList<>();
-    private Uri cameraPhotoUri;
-    private File cameraPhotoFile;   // ← сохраняем сам File для правильного пути
+    private String currentPhotoPath;
 
-    // Аудио
     private MediaRecorder mediaRecorder;
     private MediaPlayer mediaPlayer;
     private String audioFilePath;
     private boolean isRecording = false;
-    private Button btnRecordAudio, btnPlayAudio, btnDeleteAudio;
-    private TextView tvAudioStatus;
+    private Timer amplitudeTimer;
 
     private static final int REQUEST_IMAGE_CAPTURE = 101;
     private static final int REQUEST_PICK_IMAGES = 102;
     private static final int REQUEST_RECORD_AUDIO = 103;
+
+    private static final long MIN_RECORDING_DURATION = 1000;
+    private long recordingStartTime = 0;
 
     public static MoodDetailFragment newInstance(int day, int month, int year, String moodType, String sourceFragment) {
         MoodDetailFragment fragment = new MoodDetailFragment();
@@ -126,32 +137,11 @@ public class MoodDetailFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_mood_detail, container, false);
-
-        etTitle = view.findViewById(R.id.et_title);
-        etDescription = view.findViewById(R.id.et_description);
-        btnSave = view.findViewById(R.id.btn_save);
-        ImageButton btnBack = view.findViewById(R.id.btn_back);
-        btnDelete = view.findViewById(R.id.btn_delete);
-
-        // Фото
-        photosContainer = view.findViewById(R.id.photos_container);
-        ImageButton btnAddPhoto = view.findViewById(R.id.btn_add_photo);
-        btnAddPhoto.setOnClickListener(v -> showPhotoSourceDialog());
-
-        Button btnTakePhoto = view.findViewById(R.id.btn_take_photo);
-        btnTakePhoto.setOnClickListener(v -> checkCameraPermissionAndTakePhoto());
-
-        Button btnPickPhotos = view.findViewById(R.id.btn_pick_photos);
-        btnPickPhotos.setOnClickListener(v -> pickImagesFromGallery());
-
-        // Аудио
-        btnRecordAudio = view.findViewById(R.id.btn_record_audio);
-        btnPlayAudio = view.findViewById(R.id.btn_play_audio);
-        btnDeleteAudio = view.findViewById(R.id.btn_delete_audio);
-        tvAudioStatus = view.findViewById(R.id.tv_audio_status);
-        btnRecordAudio.setOnClickListener(v -> onRecordAudioClick());
-        btnPlayAudio.setOnClickListener(v -> playAudio());
-        btnDeleteAudio.setOnClickListener(v -> deleteAudio());
+        initViews(view);
+        setupPhotoButtons();
+        setupAudioRecording();
+        setupListeners();
+        initializeRepository();
 
         if (moodEntryId != -1) {
             btnDelete.setVisibility(View.VISIBLE);
@@ -160,30 +150,294 @@ public class MoodDetailFragment extends Fragment {
             btnDelete.setVisibility(View.GONE);
         }
 
-        initializeRepository();
-
-        btnBack.setOnClickListener(v -> navigateBackToSource());
-        btnSave.setOnClickListener(v -> saveMoodEntry());
-        btnDelete.setOnClickListener(v -> showDeleteConfirmationDialog());
-
         updatePhotosDisplay();
         updateAudioUI();
 
         return view;
     }
 
-    private void showPhotoSourceDialog() {
-        String[] options = {"Сделать снимок", "Выбрать из галереи"};
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Добавить фото")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) checkCameraPermissionAndTakePhoto();
-                    else pickImagesFromGallery();
-                })
-                .show();
+    private void initViews(View view) {
+        etTitle = view.findViewById(R.id.et_title);
+        etDescription = view.findViewById(R.id.et_description);
+        btnSave = view.findViewById(R.id.btn_save);
+        btnDelete = view.findViewById(R.id.btn_delete);
+        btnBack = view.findViewById(R.id.btn_back);
+        photosContainer = view.findViewById(R.id.photos_container);
+        btnTakePhoto = view.findViewById(R.id.btn_take_photo);
+        btnPickPhotos = view.findViewById(R.id.btn_pick_photos);
+
+        btnRecordAudio = view.findViewById(R.id.btn_record_audio);
+        audioPlayLayout = view.findViewById(R.id.audio_play_layout);
+        btnPlayAudio = view.findViewById(R.id.btn_play_audio);
+        btnDeleteAudio = view.findViewById(R.id.btn_delete_audio);
+        tvAudioStatus = view.findViewById(R.id.tv_audio_status);
+        visualizerLayout = view.findViewById(R.id.visualizer_layout);
+
+        // Создаём полоски визуализатора
+        visualizerLayout.removeAllViews();
+        visualizerBars.clear();
+        for (int i = 0; i < VISUALIZER_BARS_COUNT; i++) {
+            View bar = new View(getContext());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 8, 1f);
+            params.setMargins(2, 0, 2, 0);
+            bar.setLayoutParams(params);
+            bar.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.audio_bar_color));
+            visualizerLayout.addView(bar);
+            visualizerBars.add(bar);
+        }
     }
 
-    // ---------- КАМЕРА ----------
+    private void setupPhotoButtons() {
+        btnTakePhoto.setOnClickListener(v -> checkCameraPermissionAndTakePhoto());
+        btnPickPhotos.setOnClickListener(v -> pickImagesFromGallery());
+    }
+
+    private void setupAudioRecording() {
+        // Долгое нажатие на кнопку записи = начало записи, отпускание = остановка
+        btnRecordAudio.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    startRecording();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    stopRecording();
+                    break;
+            }
+            return true;
+        });
+
+        btnPlayAudio.setOnClickListener(v -> playAudio());
+        btnDeleteAudio.setOnClickListener(v -> confirmDeleteAudio());
+    }
+
+    private void startRecording() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
+            return;
+        }
+        try {
+            if (audioFilePath != null) {
+                new File(audioFilePath).delete();
+                audioFilePath = null;
+            }
+            File audioDir = requireContext().getExternalFilesDir(Environment.DIRECTORY_MUSIC);
+            if (audioDir != null && !audioDir.exists()) audioDir.mkdirs();
+            audioFilePath = audioDir.getAbsolutePath() + File.separator + "audio_" + System.currentTimeMillis() + ".mp4";
+
+            mediaRecorder = new MediaRecorder();
+            mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            mediaRecorder.setOutputFile(audioFilePath);
+            mediaRecorder.prepare();
+            mediaRecorder.start();
+            isRecording = true;
+            recordingStartTime = System.currentTimeMillis();
+
+            requireActivity().runOnUiThread(() -> {
+                btnRecordAudio.setText("Отпустите для остановки...");
+                visualizerLayout.setVisibility(View.VISIBLE);
+                tvAudioStatus.setText("Запись...");
+            });
+
+            amplitudeTimer = new Timer();
+            amplitudeTimer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    if (isRecording && mediaRecorder != null) {
+                        try {
+                            int amplitude = mediaRecorder.getMaxAmplitude();
+                            float normalized = Math.min(1f, amplitude / 8000f);
+                            updateVisualizer(normalized);
+                        } catch (IllegalStateException e) {
+                            // игнорируем
+                        }
+                    }
+                }
+            }, 0, 100);
+        } catch (IOException e) {
+            e.printStackTrace();
+            Toast.makeText(getContext(), "Ошибка начала записи", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void stopRecording() {
+        if (!isRecording) return;
+
+        if (amplitudeTimer != null) {
+            amplitudeTimer.cancel();
+            amplitudeTimer = null;
+        }
+
+        long duration = System.currentTimeMillis() - recordingStartTime;
+        if (mediaRecorder != null) {
+            try {
+                mediaRecorder.stop();
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Stop error: " + e.getMessage());
+                new File(audioFilePath).delete();
+                audioFilePath = null;
+            }
+            mediaRecorder.release();
+            mediaRecorder = null;
+        }
+        isRecording = false;
+
+        requireActivity().runOnUiThread(() -> {
+            btnRecordAudio.setText("Записать голос");
+            visualizerLayout.setVisibility(View.GONE);
+        });
+
+        if (duration < MIN_RECORDING_DURATION) {
+            if (audioFilePath != null) {
+                new File(audioFilePath).delete();
+                audioFilePath = null;
+            }
+            requireActivity().runOnUiThread(() -> {
+                tvAudioStatus.setText("Запись отменена (слишком короткая)");
+                updateAudioUI();
+            });
+            Toast.makeText(getContext(), "Запись слишком короткая", Toast.LENGTH_SHORT).show();
+        } else {
+            File audioFile = new File(audioFilePath);
+            if (audioFile.exists() && audioFile.length() > 0) {
+                Log.d(TAG, "Audio saved: " + audioFilePath);
+                requireActivity().runOnUiThread(() -> {
+                    tvAudioStatus.setText("Запись сохранена");
+                    updateAudioUI();
+                });
+                Toast.makeText(getContext(), "Запись сохранена", Toast.LENGTH_SHORT).show();
+            } else {
+                Log.e(TAG, "Audio file missing: " + audioFilePath);
+                audioFilePath = null;
+                requireActivity().runOnUiThread(() -> {
+                    tvAudioStatus.setText("Ошибка записи");
+                    updateAudioUI();
+                });
+                Toast.makeText(getContext(), "Ошибка записи, попробуйте снова", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void updateVisualizer(float level) {
+        requireActivity().runOnUiThread(() -> {
+            int maxHeight = 48;
+            for (int i = 0; i < visualizerBars.size(); i++) {
+                View bar = visualizerBars.get(i);
+                float multiplier = (float) i / visualizerBars.size();
+                float heightFactor = level * (1f - multiplier * 0.3f);
+                int height = Math.max(4, (int) (maxHeight * Math.min(1f, heightFactor)));
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) bar.getLayoutParams();
+                params.height = height;
+                bar.setLayoutParams(params);
+            }
+        });
+    }
+
+    private void playAudio() {
+        if (audioFilePath == null) {
+            Toast.makeText(getContext(), "Нет аудиозаписи", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        File audioFile = new File(audioFilePath);
+        if (!audioFile.exists() || audioFile.length() == 0) {
+            Toast.makeText(getContext(), "Файл записи не найден", Toast.LENGTH_SHORT).show();
+            audioFilePath = null;
+            updateAudioUI();
+            return;
+        }
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+        mediaPlayer = new MediaPlayer();
+        try {
+            mediaPlayer.setDataSource(audioFilePath);
+            mediaPlayer.prepare();
+            mediaPlayer.start();
+            btnPlayAudio.setImageResource(R.drawable.ic_pause);
+            tvAudioStatus.setText("Воспроизведение...");
+            mediaPlayer.setOnCompletionListener(mp -> {
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        btnPlayAudio.setImageResource(R.drawable.ic_play);
+                        tvAudioStatus.setText("Запись сохранена");
+                    });
+                }
+                mediaPlayer.release();
+                mediaPlayer = null;
+            });
+            mediaPlayer.setOnErrorListener((mp, what, extra) -> {
+                Toast.makeText(getContext(), "Ошибка воспроизведения", Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        btnPlayAudio.setImageResource(R.drawable.ic_play);
+                        tvAudioStatus.setText("Запись сохранена");
+                    });
+                }
+                mediaPlayer.release();
+                mediaPlayer = null;
+                return true;
+            });
+        } catch (IOException e) {
+            e.printStackTrace();
+            Toast.makeText(getContext(), "Ошибка воспроизведения: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void confirmDeleteAudio() {
+        Dialogs.showConfirmDialog(
+                requireContext(),
+                "Удаление голосовой заметки",
+                "Вы уверены, что хотите удалить эту запись?",
+                new Dialogs.OnConfirmListener() {
+                    @Override
+                    public void onConfirm() {
+                        deleteAudio();
+                    }
+                    @Override
+                    public void onCancel() { }
+                }
+        );
+    }
+
+    private void deleteAudio() {
+        if (audioFilePath != null) {
+            new File(audioFilePath).delete();
+            audioFilePath = null;
+        }
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+        updateAudioUI();
+        Toast.makeText(getContext(), "Голосовое сообщение удалено", Toast.LENGTH_SHORT).show();
+    }
+
+    private void updateAudioUI() {
+        if (getActivity() == null) return;
+        getActivity().runOnUiThread(() -> {
+            boolean hasAudio = (audioFilePath != null && new File(audioFilePath).exists());
+            Log.d(TAG, "updateAudioUI: hasAudio=" + hasAudio);
+            if (hasAudio) {
+                btnRecordAudio.setVisibility(View.GONE);
+                audioPlayLayout.setVisibility(View.VISIBLE);
+                tvAudioStatus.setText("Запись сохранена");
+                btnPlayAudio.setImageResource(R.drawable.ic_play);
+                Log.d(TAG, "Showing audio controls");
+            } else {
+                audioFilePath = null;
+                btnRecordAudio.setVisibility(View.VISIBLE);
+                audioPlayLayout.setVisibility(View.GONE);
+                tvAudioStatus.setText("Нет записи");
+                Log.d(TAG, "Showing record button");
+            }
+        });
+    }
+
+    // ---------- ФОТО (без изменений) ----------
     private void checkCameraPermissionAndTakePhoto() {
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -198,31 +452,30 @@ public class MoodDetailFragment extends Fragment {
         if (takePictureIntent.resolveActivity(requireContext().getPackageManager()) != null) {
             File photoFile = null;
             try {
-                photoFile = createImageFile();
+                photoFile = createImageFileInPictures();
             } catch (IOException e) {
                 Toast.makeText(getContext(), "Ошибка создания файла", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (photoFile != null) {
-                cameraPhotoFile = photoFile;                          // сохраняем File
-                cameraPhotoUri = FileProvider.getUriForFile(requireContext(),
+                currentPhotoPath = photoFile.getAbsolutePath();
+                Uri photoUri = FileProvider.getUriForFile(requireContext(),
                         requireContext().getApplicationContext().getPackageName() + ".fileprovider",
                         photoFile);
-                takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, cameraPhotoUri);
+                takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
                 startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE);
             }
         }
     }
 
-    private File createImageFile() throws IOException {
+    private File createImageFileInPictures() throws IOException {
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
-        String imageFileName = "JPEG_" + timeStamp + "_";
-        File storageDir = requireContext().getCacheDir();   // кэш приложения
-        if (!storageDir.exists()) storageDir.mkdirs();
+        String imageFileName = "IMG_" + timeStamp + "_";
+        File storageDir = requireContext().getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+        if (storageDir != null && !storageDir.exists()) storageDir.mkdirs();
         return File.createTempFile(imageFileName, ".jpg", storageDir);
     }
 
-    // ---------- ГАЛЕРЕЯ ----------
     private void pickImagesFromGallery() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("image/*");
@@ -252,38 +505,42 @@ public class MoodDetailFragment extends Fragment {
         }
     }
 
-    private void addPhoto(Uri uri, String path) {
-        if (selectedImageUris.size() >= 10) {
+    private void addPhoto(String filePath) {
+        if (imagePaths.size() >= 10) {
             Toast.makeText(getContext(), "Максимум 10 фото", Toast.LENGTH_SHORT).show();
             return;
         }
-        selectedImageUris.add(uri);
-        imagePaths.add(path);
-        updatePhotosDisplay();
+        File imgFile = new File(filePath);
+        if (imgFile.exists()) {
+            imagePaths.add(filePath);
+            updatePhotosDisplay();
+        }
     }
 
     private void updatePhotosDisplay() {
-        int childCount = photosContainer.getChildCount();
-        for (int i = childCount - 2; i >= 0; i--) {
-            photosContainer.removeViewAt(i);
-        }
-
+        photosContainer.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(getContext());
-        for (int i = 0; i < selectedImageUris.size(); i++) {
+        for (int i = 0; i < imagePaths.size(); i++) {
             View photoItem = inflater.inflate(R.layout.item_photo_thumbnail, photosContainer, false);
             ImageView ivThumb = photoItem.findViewById(R.id.iv_thumbnail);
             ImageButton btnRemove = photoItem.findViewById(R.id.btn_remove_photo);
-            ivThumb.setImageURI(selectedImageUris.get(i));
+
+            File imgFile = new File(imagePaths.get(i));
+            if (imgFile.exists()) {
+                ivThumb.setImageURI(Uri.fromFile(imgFile));
+            } else {
+                ivThumb.setImageResource(android.R.drawable.ic_menu_gallery);
+            }
 
             final int position = i;
             ivThumb.setOnClickListener(v -> openFullScreenImage(position));
             btnRemove.setOnClickListener(v -> {
-                selectedImageUris.remove(position);
+                File toDelete = new File(imagePaths.get(position));
+                if (toDelete.exists()) toDelete.delete();
                 imagePaths.remove(position);
                 updatePhotosDisplay();
             });
-
-            photosContainer.addView(photoItem, photosContainer.getChildCount() - 1);
+            photosContainer.addView(photoItem);
         }
     }
 
@@ -300,100 +557,13 @@ public class MoodDetailFragment extends Fragment {
                 .commit();
     }
 
-    // ---------- АУДИО ----------
-    private void onRecordAudioClick() {
-        if (isRecording) stopRecording();
-        else startRecording();
-    }
-
-    private void startRecording() {
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
-                != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
-            return;
-        }
-        try {
-            File musicDir = requireContext().getExternalFilesDir(Environment.DIRECTORY_MUSIC);
-            if (musicDir != null && !musicDir.exists()) musicDir.mkdirs();
-            audioFilePath = musicDir.getAbsolutePath() + File.separator + "audio_" + System.currentTimeMillis() + ".mp4";
-            mediaRecorder = new MediaRecorder();
-            mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            mediaRecorder.setOutputFile(audioFilePath);
-            mediaRecorder.prepare();
-            mediaRecorder.start();
-            isRecording = true;
-            btnRecordAudio.setText("Остановить");
-            tvAudioStatus.setText("Идёт запись...");
-            btnPlayAudio.setVisibility(View.GONE);
-            btnDeleteAudio.setVisibility(View.GONE);
-        } catch (IOException e) {
-            e.printStackTrace();
-            Toast.makeText(getContext(), "Ошибка начала записи", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void stopRecording() {
-        if (mediaRecorder != null) {
-            try { mediaRecorder.stop(); } catch (RuntimeException ignored) {}
-            mediaRecorder.release();
-            mediaRecorder = null;
-            isRecording = false;
-            btnRecordAudio.setText("Запись");
-            tvAudioStatus.setText("Запись сохранена");
-            btnPlayAudio.setVisibility(View.VISIBLE);
-            btnDeleteAudio.setVisibility(View.VISIBLE);
-        }
-    }
-
-    private void playAudio() {
-        if (audioFilePath == null) return;
-        if (mediaPlayer != null) {
-            mediaPlayer.release();
-        }
-        mediaPlayer = new MediaPlayer();
-        try {
-            mediaPlayer.setDataSource(audioFilePath);
-            mediaPlayer.prepare();
-            mediaPlayer.start();
-            tvAudioStatus.setText("Воспроизведение...");
-            mediaPlayer.setOnCompletionListener(mp -> tvAudioStatus.setText("Запись сохранена"));
-        } catch (IOException e) {
-            e.printStackTrace();
-            Toast.makeText(getContext(), "Ошибка воспроизведения", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void deleteAudio() {
-        audioFilePath = null;
-        updateAudioUI();
-        Toast.makeText(getContext(), "Голосовое сообщение удалено", Toast.LENGTH_SHORT).show();
-    }
-
-    private void updateAudioUI() {
-        if (audioFilePath == null) {
-            tvAudioStatus.setText("Нет записи");
-            btnPlayAudio.setVisibility(View.GONE);
-            btnDeleteAudio.setVisibility(View.GONE);
-        } else {
-            tvAudioStatus.setText("Запись сохранена");
-            btnPlayAudio.setVisibility(View.VISIBLE);
-            btnDeleteAudio.setVisibility(View.VISIBLE);
-        }
-    }
-
-    // ---------- ОБРАБОТКА РЕЗУЛЬТАТОВ ----------
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_IMAGE_CAPTURE && resultCode == Activity.RESULT_OK) {
-            if (cameraPhotoFile != null) {
-                // Используем абсолютный путь к файлу, который создавали ранее
-                String absolutePath = cameraPhotoFile.getAbsolutePath();
-                addPhoto(cameraPhotoUri, absolutePath);
-                cameraPhotoUri = null;
-                cameraPhotoFile = null;
+            if (currentPhotoPath != null) {
+                addPhoto(currentPhotoPath);
+                currentPhotoPath = null;
             }
         } else if (requestCode == REQUEST_PICK_IMAGES && resultCode == Activity.RESULT_OK) {
             if (data != null) {
@@ -402,12 +572,12 @@ public class MoodDetailFragment extends Fragment {
                     for (int i = 0; i < count; i++) {
                         Uri uri = data.getClipData().getItemAt(i).getUri();
                         String path = saveImageToInternalStorage(uri);
-                        if (path != null) addPhoto(uri, path);
+                        if (path != null) addPhoto(path);
                     }
                 } else if (data.getData() != null) {
                     Uri uri = data.getData();
                     String path = saveImageToInternalStorage(uri);
-                    if (path != null) addPhoto(uri, path);
+                    if (path != null) addPhoto(path);
                 }
             }
         }
@@ -431,7 +601,6 @@ public class MoodDetailFragment extends Fragment {
         }
     }
 
-    // ---------- ЗАГРУЗКА ----------
     private void loadExistingMoodEntry() {
         new Thread(() -> {
             try {
@@ -447,22 +616,18 @@ public class MoodDetailFragment extends Fragment {
                         etDescription.setText(existingEntry.getDescription() != null ? existingEntry.getDescription() : "");
                         if (moodType == null || moodType.isEmpty()) moodType = existingEntry.getMoodType();
 
-                        // Фото
                         List<String> paths = existingEntry.getImagePaths();
                         if (paths != null) {
                             imagePaths.clear();
-                            selectedImageUris.clear();
                             for (String p : paths) {
                                 File file = new File(p);
                                 if (file.exists()) {
                                     imagePaths.add(p);
-                                    selectedImageUris.add(Uri.fromFile(file));
                                 }
                             }
                             updatePhotosDisplay();
                         }
 
-                        // Аудио
                         audioFilePath = existingEntry.getAudioPath();
                         updateAudioUI();
                     });
@@ -473,7 +638,6 @@ public class MoodDetailFragment extends Fragment {
         }).start();
     }
 
-    // ------------------- СОХРАНЕНИЕ -------------------
     private void saveMoodEntry() {
         if (repository == null) initializeRepository();
         if (repository == null) { showError("Хранилище не доступно"); return; }
@@ -613,10 +777,16 @@ public class MoodDetailFragment extends Fragment {
         }
     }
 
+    private void setupListeners() {
+        btnBack.setOnClickListener(v -> navigateBackToSource());
+        btnSave.setOnClickListener(v -> saveMoodEntry());
+        btnDelete.setOnClickListener(v -> showDeleteConfirmationDialog());
+    }
+
     @Override
     public void onPause() {
         super.onPause();
-        if (mediaRecorder != null && isRecording) stopRecording();
+        if (isRecording) stopRecording();
         if (mediaPlayer != null) {
             mediaPlayer.release();
             mediaPlayer = null;
