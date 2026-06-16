@@ -2,6 +2,7 @@ package com.example.emotiondiary.entities;
 
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import androidx.room.Ignore;  // <-- добавьте этот импорт
 
 @Entity(tableName = "app_settings")
 public class AppSettings {
@@ -13,8 +14,9 @@ public class AppSettings {
     private boolean isPasswordEnabled;
     private boolean isBackupEnabled;
 
-    public AppSettings() {}
+    public AppSettings() {}  // Room использует этот конструктор
 
+    @Ignore  // <-- добавить аннотацию
     public AppSettings(String password, String backupEmail, boolean isPasswordEnabled, boolean isBackupEnabled) {
         this.password = password;
         this.backupEmail = backupEmail;

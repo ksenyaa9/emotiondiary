@@ -19,7 +19,6 @@ public class Converters {
         return date == null ? null : date.getTime();
     }
 
-    // Преобразование List<String> ↔ String (JSON)
     @TypeConverter
     public static String fromStringList(List<String> list) {
         if (list == null) return null;

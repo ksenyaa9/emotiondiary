@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.example.emotiondiary" />
+                  <option name="mobileSdkAppId" value="1:56911710860:android:49f94abbb37db5e08b09a9" />
+                  <option name="projectId" value="emotionthreads" />
+                  <option name="projectNumber" value="56911710860" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

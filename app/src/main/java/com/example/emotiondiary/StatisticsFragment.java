@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Random;
 import android.util.Log;
 import java.util.HashSet;
 import java.util.Set;
@@ -25,6 +26,7 @@ import com.example.emotiondiary.entities.MoodEntry;
 public class StatisticsFragment extends Fragment {
 
     private static final String TAG = "StatisticsFragment";
+    private static final Random random = new Random();
 
     private LinearLayout periodSelector;
     private TextView periodTitle;
@@ -32,77 +34,49 @@ public class StatisticsFragment extends Fragment {
     private LinearLayout moodPercentageLayout;
     private TextView emptyState;
     private ImageView arrowLeft, arrowRight;
+    private TextView tvAdvice;
 
     private String currentPeriod = "week";
     private Calendar displayDate;
     private MainApplication app;
 
-    // Ресурсы смайликов для среднего настроения
     private int[] moodIconResources = {
-            R.drawable.mood_great,     // отлично
-            R.drawable.mood_good,      // хорошо
-            R.drawable.mood_normal,    // нормально
-            R.drawable.mood_bad,       // плохо
-            R.drawable.mood_terribly   // ужасно
+            R.drawable.mood_great, R.drawable.mood_good, R.drawable.mood_normal,
+            R.drawable.mood_bad, R.drawable.mood_terribly
     };
 
-    // Цвета согласно PDF
     private final int[] moodColors = {
-            Color.parseColor("#9DCD99"), // отлично
-            Color.parseColor("#F9C74A"), // хорошо
-            Color.parseColor("#FFB19A"), // нормально
-            Color.parseColor("#FF7B80"), // плохо
-            Color.parseColor("#498EBC")  // ужасно
+            Color.parseColor("#9DCD99"), Color.parseColor("#F9C74A"),
+            Color.parseColor("#FFB19A"), Color.parseColor("#FF7B80"),
+            Color.parseColor("#498EBC")
     };
 
     private final String[] moodTypes = {"excellent", "good", "normal", "bad", "terrible"};
-    private final String[] moodLabels = {"Отлично", "Хорошо", "Нормально", "Плохо", "Ужасно"};
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        Log.d(TAG, "onCreateView started");
-
-        try {
-            View view = inflater.inflate(R.layout.fragment_statistics, container, false);
-            Log.d(TAG, "View inflated successfully");
-
-            initViews(view);
-
-            displayDate = Calendar.getInstance();
-            app = (MainApplication) requireContext().getApplicationContext();
-
-            setupPeriodSelector();
-            setupArrowListeners();
-
-            updatePeriodTitle();
-            loadStatisticsData();
-
-            Log.d(TAG, "onCreateView completed successfully");
-            return view;
-
-        } catch (Exception e) {
-            Log.e(TAG, "CRITICAL ERROR in onCreateView: " + e.getMessage(), e);
-            return createErrorView();
-        }
+        View view = inflater.inflate(R.layout.fragment_statistics, container, false);
+        initViews(view);
+        displayDate = Calendar.getInstance();
+        app = (MainApplication) requireContext().getApplicationContext();
+        setupPeriodSelector();
+        setupArrowListeners();
+        updatePeriodTitle();
+        loadStatisticsData();
+        return view;
     }
 
     private void initViews(View view) {
-        try {
-            periodSelector = view.findViewById(R.id.period_selector);
-            periodTitle = view.findViewById(R.id.period_title);
-            lineChart = view.findViewById(R.id.line_chart);
-            moodPercentageLayout = view.findViewById(R.id.mood_percentage_layout);
-            emptyState = view.findViewById(R.id.empty_state);
-            arrowLeft = view.findViewById(R.id.arrow_left);
-            arrowRight = view.findViewById(R.id.arrow_right);
-
-            Log.d(TAG, "Views initialized successfully");
-
-        } catch (Exception e) {
-            Log.e(TAG, "Error initializing views: " + e.getMessage(), e);
-        }
+        periodSelector = view.findViewById(R.id.period_selector);
+        periodTitle = view.findViewById(R.id.period_title);
+        lineChart = view.findViewById(R.id.line_chart);
+        moodPercentageLayout = view.findViewById(R.id.mood_percentage_layout);
+        emptyState = view.findViewById(R.id.empty_state);
+        arrowLeft = view.findViewById(R.id.arrow_left);
+        arrowRight = view.findViewById(R.id.arrow_right);
+        tvAdvice = view.findViewById(R.id.tv_advice);
     }
 
     private void setupArrowListeners() {
@@ -112,106 +86,61 @@ public class StatisticsFragment extends Fragment {
 
     private void navigatePeriod(int direction) {
         switch (currentPeriod) {
-            case "week":
-                displayDate.add(Calendar.WEEK_OF_YEAR, direction);
-                break;
-            case "month":
-                displayDate.add(Calendar.MONTH, direction);
-                break;
-            case "year":
-                displayDate.add(Calendar.YEAR, direction);
-                break;
+            case "week": displayDate.add(Calendar.WEEK_OF_YEAR, direction); break;
+            case "month": displayDate.add(Calendar.MONTH, direction); break;
+            case "year": displayDate.add(Calendar.YEAR, direction); break;
         }
         updatePeriodTitle();
         loadStatisticsData();
     }
 
-    private View createErrorView() {
-        TextView errorView = new TextView(getContext());
-        errorView.setText("Statistics will be available soon");
-        errorView.setTextSize(16f);
-        errorView.setTextColor(Color.BLACK);
-        errorView.setPadding(50, 50, 50, 50);
-        return errorView;
-    }
-
     private void setupPeriodSelector() {
-        if (periodSelector == null) {
-            Log.e(TAG, "periodSelector is null");
-            return;
+        for (int i = 0; i < periodSelector.getChildCount(); i++) {
+            TextView periodView = (TextView) periodSelector.getChildAt(i);
+            String period = (String) periodView.getTag();
+            periodView.setOnClickListener(v -> {
+                currentPeriod = period;
+                displayDate = Calendar.getInstance();
+                updatePeriodSelection();
+                updatePeriodTitle();
+                loadStatisticsData();
+            });
         }
-
-        try {
-            for (int i = 0; i < periodSelector.getChildCount(); i++) {
-                final TextView periodView = (TextView) periodSelector.getChildAt(i);
-                final String period = (String) periodView.getTag();
-
-                periodView.setOnClickListener(v -> {
-                    currentPeriod = period;
-                    displayDate = Calendar.getInstance();
-                    updatePeriodSelection();
-                    updatePeriodTitle();
-                    loadStatisticsData();
-                });
-            }
-            updatePeriodSelection();
-        } catch (Exception e) {
-            Log.e(TAG, "Error in setupPeriodSelector: " + e.getMessage(), e);
-        }
+        updatePeriodSelection();
     }
 
     private void updatePeriodSelection() {
-        if (periodSelector == null) return;
-
-        try {
-            for (int i = 0; i < periodSelector.getChildCount(); i++) {
-                TextView periodView = (TextView) periodSelector.getChildAt(i);
-                boolean isSelected = periodView.getTag().equals(currentPeriod);
-
-                periodView.setBackgroundResource(isSelected ?
-                        R.drawable.period_selected_bg : R.drawable.period_unselected_bg);
-                periodView.setTextColor(isSelected ?
-                        Color.WHITE : Color.parseColor("#666666"));
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error in updatePeriodSelection: " + e.getMessage(), e);
+        for (int i = 0; i < periodSelector.getChildCount(); i++) {
+            TextView periodView = (TextView) periodSelector.getChildAt(i);
+            boolean isSelected = periodView.getTag().equals(currentPeriod);
+            periodView.setBackgroundResource(isSelected ?
+                    R.drawable.period_selected_bg : R.drawable.period_unselected_bg);
+            periodView.setTextColor(isSelected ? Color.WHITE : Color.parseColor("#666666"));
         }
     }
 
     private void updatePeriodTitle() {
-        if (periodTitle == null) {
-            Log.e(TAG, "periodTitle is null in updatePeriodTitle");
-            return;
+        String title = "";
+        switch (currentPeriod) {
+            case "week":
+                Calendar weekStart = getStartOfWeek();
+                Calendar weekEnd = getEndOfWeek();
+                title = formatWeekTitle(weekStart, weekEnd);
+                break;
+            case "month":
+                title = getMonthName(displayDate.get(Calendar.MONTH)) + " " + displayDate.get(Calendar.YEAR);
+                break;
+            case "year":
+                title = String.valueOf(displayDate.get(Calendar.YEAR));
+                break;
         }
-
-        try {
-            String title = "";
-            switch (currentPeriod) {
-                case "week":
-                    Calendar weekStart = getStartOfWeek();
-                    Calendar weekEnd = getEndOfWeek();
-                    title = formatWeekTitle(weekStart, weekEnd);
-                    break;
-                case "month":
-                    title = getMonthName(displayDate.get(Calendar.MONTH)) + " " + displayDate.get(Calendar.YEAR);
-                    break;
-                case "year":
-                    title = String.valueOf(displayDate.get(Calendar.YEAR));
-                    break;
-            }
-            periodTitle.setText(title);
-        } catch (Exception e) {
-            Log.e(TAG, "Error in updatePeriodTitle: " + e.getMessage(), e);
-            periodTitle.setText("Текущий период");
-        }
+        periodTitle.setText(title);
     }
 
     private String formatWeekTitle(Calendar start, Calendar end) {
         if (start.get(Calendar.MONTH) == end.get(Calendar.MONTH)) {
-            return start.get(Calendar.DAY_OF_MONTH) + " - " +
-                    end.get(Calendar.DAY_OF_MONTH) + " " +
-                    getMonthName(start.get(Calendar.MONTH)) + " " +
-                    start.get(Calendar.YEAR);
+            return start.get(Calendar.DAY_OF_MONTH) + " - " + end.get(Calendar.DAY_OF_MONTH) +
+                    " " + getMonthName(start.get(Calendar.MONTH)) + " " + start.get(Calendar.YEAR);
         } else {
             return start.get(Calendar.DAY_OF_MONTH) + " " + getMonthName(start.get(Calendar.MONTH)) + " - " +
                     end.get(Calendar.DAY_OF_MONTH) + " " + getMonthName(end.get(Calendar.MONTH)) + " " +
@@ -220,130 +149,246 @@ public class StatisticsFragment extends Fragment {
     }
 
     private String getMonthName(int month) {
-        try {
-            String[] months = {"января", "февраля", "марта", "апреля", "мая", "июня",
-                    "июля", "августа", "сентября", "октября", "ноября", "декабря"};
-            return months[month];
-        } catch (Exception e) {
-            Log.e(TAG, "Error in getMonthName: " + e.getMessage(), e);
-            return "месяца";
-        }
+        String[] months = {"января", "февраля", "марта", "апреля", "мая", "июня",
+                "июля", "августа", "сентября", "октября", "ноября", "декабря"};
+        return months[month];
     }
 
     private void loadStatisticsData() {
-        Log.d(TAG, "loadStatisticsData called for period: " + currentPeriod);
-
         if (getContext() == null || app == null || app.getRepository() == null) {
-            Log.e(TAG, "Context, MainApplication or Repository is null");
             showEmptyState();
             return;
         }
-
-        try {
-            new Thread(() -> {
-                try {
-                    Log.d(TAG, "Background thread started for loading statistics");
-                    List<MoodEntry> moodEntries = getMoodEntriesForPeriod();
-
-                    if (getActivity() != null && isAdded()) {
-                        getActivity().runOnUiThread(() -> {
-                            if (isAdded()) {
-                                updateStatisticsViews(moodEntries);
-                            }
-                        });
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "Error loading statistics in background thread: " + e.getMessage(), e);
-                    if (getActivity() != null && isAdded()) {
-                        getActivity().runOnUiThread(this::showEmptyState);
-                    }
-                }
-            }).start();
-        } catch (Exception e) {
-            Log.e(TAG, "Error in loadStatisticsData: " + e.getMessage(), e);
-            showEmptyState();
-        }
+        new Thread(() -> {
+            List<MoodEntry> entries = getMoodEntriesForPeriod();
+            if (getActivity() != null && isAdded()) {
+                getActivity().runOnUiThread(() -> {
+                    updateStatisticsViews(entries);
+                    generateAdviceByDistribution(entries);
+                });
+            }
+        }).start();
     }
 
-    private List<MoodEntry> getMoodEntriesForPeriod() {
-        if (app == null || app.getRepository() == null) {
-            Log.e(TAG, "App or Repository is null in getMoodEntriesForPeriod");
-            return new ArrayList<>();
+    // ========== ГЕНЕРАЦИЯ СОВЕТА С ПУЛАМИ ВАРИАНТОВ ==========
+    private void generateAdviceByDistribution(List<MoodEntry> entries) {
+        if (entries == null || entries.isEmpty()) {
+            tvAdvice.setText(getRandomFromList(emptyDataAdviceList()));
+            return;
         }
 
-        try {
-            List<MoodEntry> allEntries = app.getRepository().getAllMoodEntries();
-            List<MoodEntry> periodEntries = new ArrayList<>();
-
-            Calendar startPeriod = getStartOfPeriod();
-            Calendar endPeriod = getEndOfPeriod();
-
-            Log.d(TAG, "Filtering entries for period: " + currentPeriod);
-            Log.d(TAG, "Period range: " + startPeriod.getTime() + " to " + endPeriod.getTime());
-
-            for (MoodEntry entry : allEntries) {
-                Calendar entryDate = Calendar.getInstance();
-                entryDate.set(entry.getYear(), entry.getMonth(), entry.getDay());
-                resetCalendarToStartOfDay(entryDate);
-
-                if (!entryDate.before(startPeriod) && !entryDate.after(endPeriod)) {
-                    periodEntries.add(entry);
+        int[] counts = new int[5];
+        for (MoodEntry entry : entries) {
+            String mood = entry.getMoodType();
+            for (int i = 0; i < moodTypes.length; i++) {
+                if (moodTypes[i].equals(mood)) {
+                    counts[i]++;
+                    break;
                 }
             }
-
-            Log.d(TAG, "Total entries for period " + currentPeriod + ": " + periodEntries.size());
-            return periodEntries;
-        } catch (Exception e) {
-            Log.e(TAG, "Error getting mood entries: " + e.getMessage(), e);
-            return new ArrayList<>();
         }
+
+        int total = entries.size();
+        int excellent = counts[0];
+        int good = counts[1];
+        int normal = counts[2];
+        int bad = counts[3];
+        int terrible = counts[4];
+
+        String advice = "";
+
+        // Сценарий 1: 80%+ отлично
+        if (excellent >= total * 0.8f) {
+            advice = getRandomFromList(excellentDominantAdviceList());
+        }
+        // Сценарий 2: отлично+хорошо >= 70%
+        else if (excellent + good >= total * 0.7f) {
+            advice = getRandomFromList(positiveDominantAdviceList());
+        }
+        // Сценарий 3: нормально >= 50% и нет плохих/ужасных
+        else if (normal >= total * 0.5f && bad + terrible == 0) {
+            advice = getRandomFromList(neutralDominantAdviceList());
+        }
+        // Сценарий 4: плохо+ужасно >= 50%
+        else if (bad + terrible >= total * 0.5f) {
+            advice = getRandomFromList(negativeDominantAdviceList());
+        }
+        // Сценарий 5: все 5 эмоций присутствуют
+        else if (excellent > 0 && good > 0 && normal > 0 && bad > 0 && terrible > 0) {
+            advice = getRandomFromList(allEmotionsPresentAdviceList());
+        }
+        // Сценарий 6: есть и отлично, и ужасно
+        else if (excellent > 0 && terrible > 0) {
+            advice = getRandomFromList(mixedExtremesAdviceList());
+        }
+        // Сценарий 7: нормально + негатив, но мало позитива
+        else if (normal > 0 && bad + terrible > 0 && excellent + good < total * 0.3f) {
+            advice = getRandomFromList(neutralNegativeAdviceList());
+        }
+        // Сценарий 8: очень мало записей (1-2 дня)
+        else if (total <= 2) {
+            advice = getRandomFromList(fewEntriesAdviceList());
+        }
+        // Сценарий 9: универсальный
+        else {
+            advice = getRandomFromList(defaultAdviceList());
+        }
+
+        tvAdvice.setText(advice);
+    }
+
+    // ========== ПУЛЫ СОВЕТОВ (каждый сценарий имеет несколько вариантов) ==========
+
+    private List<String> emptyDataAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("📝 Нет записей за этот период. Заполните дневник, чтобы получать персональные советы!");
+        list.add("🌱 Пока здесь пусто. Добавьте свои эмоции – и я расскажу, как улучшить настроение!");
+        list.add("📖 Статистика ждёт ваших записей. Каждый день – новая возможность понять себя.");
+        list.add("💭 Тишина... Но вы можете изменить это, записав своё настроение прямо сейчас!");
+        return list;
+    }
+
+    private List<String> excellentDominantAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("🌟 Вы на пике позитива! Ваше настроение заразительно. Поделитесь улыбкой с миром – сделайте комплимент незнакомцу!");
+        list.add("🌈 Сплошная радость! Вы – магнит для счастья. Попробуйте написать письмо благодарности себе за прошлую неделю.");
+        list.add("🎉 Ваш уровень счастья зашкаливает! Устройте мини-праздник – купите цветы или приготовьте любимое блюдо.");
+        list.add("✨ Вы сияете! Используйте эту энергию, чтобы помочь кому-то – маленький добрый поступок вернётся сторицей.");
+        list.add("💪 Вы – пример для подражания! Поделитесь своим секретом позитива в соцсетях – возможно, вы кого-то вдохновите.");
+        return list;
+    }
+
+    private List<String> positiveDominantAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("😊 У вас отличный баланс! Чтобы закрепить успех, начните вести «дневник трёх радостей» каждый вечер.");
+        list.add("🌸 Ваше настроение стабильно хорошо. Попробуйте новое хобби – рисование или танцы поднимут его ещё выше!");
+        list.add("🌞 Вы на правильном пути! Сделайте доброе дело – покормите птиц или улыбнитесь прохожему.");
+        list.add("🍀 Позитив преобладает. Запишите 5 вещей, за которые вы благодарны сегодня – это укрепит ваше счастье.");
+        list.add("🎈 У вас всё отлично! Устройте себе «день без стресса» – выключите уведомления и займитесь любимым делом.");
+        return list;
+    }
+
+    private List<String> neutralDominantAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("🌤 У вас ровное, спокойное состояние. Добавьте ярких красок – сходите на выставку или послушайте новую музыку.");
+        list.add("🍃 Стабильность – это хорошо. Попробуйте практику «осознанного чаепития»: почувствуйте вкус и аромат, без спешки.");
+        list.add("📚 Ваше настроение стабильно. Отличное время, чтобы начать читать вдохновляющую книгу или посмотреть мотивирующий фильм.");
+        list.add("🧘 Спокойствие – ваша суперсила. Добавьте 10 минут медитации в день – это углубит гармонию.");
+        list.add("🌿 У вас всё под контролем. Побалуйте себя спа-вечером дома – расслабляющая ванна и любимый сериал.");
+        return list;
+    }
+
+    private List<String> negativeDominantAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("💔 Вы переживаете непростой период. Помните: эмоции временны. Позвоните другу или поиграйте в «Лопни шарик» – отвлекитесь.");
+        list.add("🌧 Трудные дни бывают у всех. Попробуйте дыхательное упражнение: 4 секунды вдох – 4 задержка – 6 выдох. Это успокоит.");
+        list.add("🕯 Важно не оставаться одному. Напишите письмо себе будущему – вы преодолеете это!");
+        list.add("🤗 Если тяжело – разрешите себе отдохнуть. Посмотрите добрый фильм или послушайте подкаст о самооценке.");
+        list.add("💪 Вы сильнее, чем вам кажется. Маленькая победа: заправьте постель или выпейте стакан воды – это уже шаг вперёд.");
+        return list;
+    }
+
+    private List<String> allEmotionsPresentAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("🎭 Жизнь играет красками! Чтобы понять, что влияет на ваш настрой, начните вести эмоциональный дневник с причинами.");
+        list.add("🌈 Вы испытываете весь спектр чувств – это признак глубокой личности. Попробуйте арт-терапию: нарисуйте свои эмоции.");
+        list.add("🌊 Эмоции как волны – они приходят и уходят. Сходите на прогулку и понаблюдайте за природой: она тоже меняется.");
+        list.add("🎨 Разнообразие эмоций – это нормально. Займитесь творчеством: слепите из пластилина своё настроение.");
+        list.add("🔄 Ваш внутренний мир богат. Читайте стихи – они помогают выразить то, что словами не передать.");
+        return list;
+    }
+
+    private List<String> mixedExtremesAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("🎢 У вас бывают и взлёты, и падения. Практикуйте «благодарность за контрасты» – даже плохой день даёт опыт.");
+        list.add("⚡ Вы энергичны и эмоциональны. Отличный момент, чтобы заняться спортом – выплесните перепады в движение.");
+        list.add("🌪 Ваша жизнь похожа на американские горки. Попробуйте вечером записывать 1 хорошее событие и 1 урок из плохого.");
+        list.add("🔥 Вы чувствуете всё остро – это дар. Направьте энергию в творчество: напишите короткий рассказ о сегодняшнем дне.");
+        list.add("💫 Перепады настроения – не недостаток. Составьте плейлист: песни для подъёма и для спокойствия – и переключайтесь.");
+        return list;
+    }
+
+    private List<String> neutralNegativeAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("🌧 У вас часто нейтральное или пониженное настроение. Не забывайте хвалить себя за маленькие победы. Вы справляетесь!");
+        list.add("🍂 Если дни кажутся серыми, добавьте ритуал: каждое утро улыбайтесь себе в зеркало и говорите «Я справлюсь».");
+        list.add("🌫 Возможно, вы устали. Сделайте перерыв: 15 минут без гаджетов, с чашкой травяного чая.");
+        list.add("📉 Низкий фон настроения – сигнал отдохнуть. Запланируйте выходной без дел – просто побудьте с собой.");
+        list.add("🧸 Побалуйте себя как ребёнка: мультик, вкусняшка, тёплый плед. Маленькие радости лечат.");
+        return list;
+    }
+
+    private List<String> fewEntriesAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("📖 Вы только начинаете. Каждая запись приближает вас к пониманию себя. Продолжайте – и я дам точные советы!");
+        list.add("🌱 Первые шаги в дневнике – это важно. Попробуйте записывать эмоции каждый вечер, это займёт всего минуту.");
+        list.add("🌟 Даже 1-2 дня уже дают пищу для размышлений. Наградите себя за регулярность – вы молодец!");
+        list.add("📝 Мало данных, но вы на верном пути. Добавьте ещё несколько дней, и статистика станет интересной.");
+        list.add("🎯 Продолжайте наблюдать за собой. Вы уже делаете больше, чем многие!");
+        return list;
+    }
+
+    private List<String> defaultAdviceList() {
+        List<String> list = new ArrayList<>();
+        list.add("✨ Вы уникальны. Отслеживайте эмоции дальше – скоро увидите закономерности. А пока: улыбнитесь и выпейте воды!");
+        list.add("🌟 Ваше эмоциональное состояние ценно. Продолжайте вести дневник, и вы станете лучше понимать свои потребности.");
+        list.add("📊 Прогресс уже есть! Совет дня: сделайте три глубоких вдоха и вспомните одно приятное событие.");
+        list.add("🌸 Каждый день – это возможность. Добавьте в рутину короткую прогулку – она освежает мысли и поднимает настроение.");
+        list.add("💪 Вы справляетесь отлично. Не сравнивайте себя с другими – ваш путь уникален. Похвалите себя сейчас!");
+        return list;
+    }
+
+    private String getRandomFromList(List<String> list) {
+        if (list == null || list.isEmpty()) return "😊 Продолжайте следить за настроением!";
+        return list.get(random.nextInt(list.size()));
+    }
+
+    // ========== ОСТАЛЬНЫЕ МЕТОДЫ (без изменений) ==========
+
+    private List<MoodEntry> getMoodEntriesForPeriod() {
+        List<MoodEntry> allEntries = app.getRepository().getAllMoodEntries();
+        List<MoodEntry> periodEntries = new ArrayList<>();
+        Calendar startPeriod = getStartOfPeriod();
+        Calendar endPeriod = getEndOfPeriod();
+        for (MoodEntry entry : allEntries) {
+            Calendar entryDate = Calendar.getInstance();
+            entryDate.set(entry.getYear(), entry.getMonth(), entry.getDay());
+            resetCalendarToStartOfDay(entryDate);
+            if (!entryDate.before(startPeriod) && !entryDate.after(endPeriod)) {
+                periodEntries.add(entry);
+            }
+        }
+        return periodEntries;
     }
 
     private Calendar getStartOfPeriod() {
         Calendar start = (Calendar) displayDate.clone();
         resetCalendarToStartOfDay(start);
-
         switch (currentPeriod) {
-            case "week":
-                return getStartOfWeek();
-            case "month":
-                start.set(Calendar.DAY_OF_MONTH, 1);
-                return start;
-            case "year":
-                start.set(Calendar.DAY_OF_YEAR, 1);
-                return start;
-            default:
-                return start;
+            case "week": return getStartOfWeek();
+            case "month": start.set(Calendar.DAY_OF_MONTH, 1); return start;
+            case "year": start.set(Calendar.DAY_OF_YEAR, 1); return start;
+            default: return start;
         }
     }
 
     private Calendar getEndOfPeriod() {
         Calendar end = (Calendar) displayDate.clone();
         resetCalendarToEndOfDay(end);
-
         switch (currentPeriod) {
-            case "week":
-                return getEndOfWeek();
-            case "month":
-                end.set(Calendar.DAY_OF_MONTH, end.getActualMaximum(Calendar.DAY_OF_MONTH));
-                return end;
-            case "year":
-                end.set(Calendar.DAY_OF_YEAR, end.getActualMaximum(Calendar.DAY_OF_YEAR));
-                return end;
-            default:
-                return end;
+            case "week": return getEndOfWeek();
+            case "month": end.set(Calendar.DAY_OF_MONTH, end.getActualMaximum(Calendar.DAY_OF_MONTH)); return end;
+            case "year": end.set(Calendar.DAY_OF_YEAR, end.getActualMaximum(Calendar.DAY_OF_YEAR)); return end;
+            default: return end;
         }
     }
 
     private Calendar getStartOfWeek() {
         Calendar start = (Calendar) displayDate.clone();
         resetCalendarToStartOfDay(start);
-
         int dayOfWeek = start.get(Calendar.DAY_OF_WEEK);
         int daysFromMonday = (dayOfWeek == Calendar.SUNDAY) ? 6 : dayOfWeek - Calendar.MONDAY;
         start.add(Calendar.DAY_OF_MONTH, -daysFromMonday);
-
-        Log.d(TAG, "Start of week: " + start.getTime());
         return start;
     }
 
@@ -351,7 +396,6 @@ public class StatisticsFragment extends Fragment {
         Calendar end = getStartOfWeek();
         end.add(Calendar.DAY_OF_MONTH, 6);
         resetCalendarToEndOfDay(end);
-        Log.d(TAG, "End of week: " + end.getTime());
         return end;
     }
 
@@ -370,213 +414,114 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void updateStatisticsViews(List<MoodEntry> entries) {
-        Log.d(TAG, "updateStatisticsViews called with " + entries.size() + " entries");
-
-        if (lineChart == null || moodPercentageLayout == null || emptyState == null) {
-            Log.e(TAG, "Views are not initialized in updateStatisticsViews");
-            return;
-        }
-
-        lineChart.setVisibility(View.GONE);
-        moodPercentageLayout.removeAllViews();
-
         if (entries.isEmpty()) {
-            Log.d(TAG, "No entries to display");
             showEmptyState();
             return;
         }
-
-        int uniqueDaysWithEntries = countUniqueDaysWithEntries(entries);
-
-        if (uniqueDaysWithEntries < 2) {
-            Log.d(TAG, "Not enough data points for chart: " + uniqueDaysWithEntries);
-            showEmptyStateWithMessage("Недостаточно данных для построения графика\n(нужно как минимум 2 записи)");
+        if (countUniqueDaysWithEntries(entries) < 2) {
+            showEmptyStateWithMessage("Недостаточно данных для графика (нужно минимум 2 дня)");
             return;
         }
-
         emptyState.setVisibility(View.GONE);
         lineChart.setVisibility(View.VISIBLE);
         moodPercentageLayout.setVisibility(View.VISIBLE);
-
-        try {
-            setupLineChart(entries);
-            createAverageMoodView(entries);
-        } catch (Exception e) {
-            Log.e(TAG, "Error updating statistics views: " + e.getMessage(), e);
-            showEmptyState();
-        }
+        setupLineChart(entries);
+        createAverageMoodView(entries);
     }
 
     private int countUniqueDaysWithEntries(List<MoodEntry> entries) {
         Set<String> uniqueDays = new HashSet<>();
         for (MoodEntry entry : entries) {
-            String dayKey = entry.getYear() + "-" + entry.getMonth() + "-" + entry.getDay();
-            uniqueDays.add(dayKey);
+            uniqueDays.add(entry.getYear() + "-" + entry.getMonth() + "-" + entry.getDay());
         }
         return uniqueDays.size();
     }
 
     private void showEmptyStateWithMessage(String message) {
-        if (emptyState != null) {
-            emptyState.setVisibility(View.VISIBLE);
-            emptyState.setText(message);
-        }
-        if (lineChart != null) {
-            lineChart.setVisibility(View.GONE);
-        }
-        if (moodPercentageLayout != null) {
-            moodPercentageLayout.setVisibility(View.GONE);
-        }
+        emptyState.setVisibility(View.VISIBLE);
+        emptyState.setText(message);
+        lineChart.setVisibility(View.GONE);
+        moodPercentageLayout.setVisibility(View.GONE);
+        tvAdvice.setText(getRandomFromList(emptyDataAdviceList()));
     }
 
     private void setupLineChart(List<MoodEntry> entries) {
-        if (currentPeriod.equals("week")) {
-            setupWeekLineChart(entries);
-        } else if (currentPeriod.equals("month")) {
-            setupMonthLineChart(entries);
-        } else {
-            setupYearLineChart(entries);
-        }
+        if (currentPeriod.equals("week")) setupWeekLineChart(entries);
+        else if (currentPeriod.equals("month")) setupMonthLineChart(entries);
+        else setupYearLineChart(entries);
     }
 
     private void setupWeekLineChart(List<MoodEntry> entries) {
         List<Float> values = new ArrayList<>();
         List<String> labels = new ArrayList<>();
-
-        Calendar start = getStartOfWeek();
-        Calendar current = (Calendar) start.clone();
-
+        Calendar current = (Calendar) getStartOfWeek().clone();
         String[] dayNames = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
-
-        Log.d(TAG, "Setting up week chart from " + start.getTime());
-
-        List<MoodEntry> weekEntries = new ArrayList<>();
-
         for (int i = 0; i < 7; i++) {
-            int day = current.get(Calendar.DAY_OF_MONTH);
-            int month = current.get(Calendar.MONTH);
-            int year = current.get(Calendar.YEAR);
-
-            MoodEntry dayEntry = findMoodEntryForDate(entries, day, month, year);
-            if (dayEntry != null) {
-                weekEntries.add(dayEntry);
-                float moodValue = moodToValue(dayEntry.getMoodType());
-                values.add(moodValue);
-                Log.d(TAG, "Week chart - Day " + day + "." + (month + 1) + "." + year + ": " + moodValue);
-            } else {
-                values.add(0f);
-                Log.d(TAG, "Week chart - Day " + day + "." + (month + 1) + "." + year + ": no data (0)");
-            }
-
+            MoodEntry entry = findMoodEntryForDate(entries,
+                    current.get(Calendar.DAY_OF_MONTH), current.get(Calendar.MONTH), current.get(Calendar.YEAR));
+            values.add(entry != null ? moodToValue(entry.getMoodType()) : 0f);
             labels.add(dayNames[i]);
             current.add(Calendar.DAY_OF_MONTH, 1);
         }
-
-        Log.d(TAG, "Week chart values: " + values);
-        Log.d(TAG, "Week chart labels: " + labels);
-        Log.d(TAG, "Week entries found: " + weekEntries.size());
-
         lineChart.setData(values, labels);
-    }
-
-    private MoodEntry findMoodEntryForDate(List<MoodEntry> entries, int day, int month, int year) {
-        for (MoodEntry entry : entries) {
-            if (entry.getDay() == day && entry.getMonth() == month && entry.getYear() == year) {
-                return entry;
-            }
-        }
-        return null;
     }
 
     private void setupMonthLineChart(List<MoodEntry> entries) {
         List<Float> values = new ArrayList<>();
         List<String> labels = new ArrayList<>();
-
         int year = displayDate.get(Calendar.YEAR);
         int month = displayDate.get(Calendar.MONTH);
-
-        Log.d(TAG, "Setting up month chart for month: " + month + " year: " + year);
-
-        List<MoodEntry> monthEntries = new ArrayList<>();
-        for (MoodEntry entry : entries) {
-            if (entry.getMonth() == month && entry.getYear() == year) {
-                monthEntries.add(entry);
-            }
-        }
-
-        if (monthEntries.isEmpty()) {
-            showEmptyState();
-            return;
-        }
-
         int maxDay = displayDate.getActualMaximum(Calendar.DAY_OF_MONTH);
         int weeks = (int) Math.ceil(maxDay / 7.0);
-
         for (int week = 0; week < weeks; week++) {
             int startDay = week * 7 + 1;
             int endDay = Math.min((week + 1) * 7, maxDay);
-
-            float weekSum = 0;
-            int dayCount = 0;
-
+            float sum = 0;
+            int count = 0;
             for (int day = startDay; day <= endDay; day++) {
-                MoodEntry entry = findMoodEntryForDate(monthEntries, day, month, year);
+                MoodEntry entry = findMoodEntryForDate(entries, day, month, year);
                 if (entry != null) {
-                    weekSum += moodToValue(entry.getMoodType());
-                    dayCount++;
+                    sum += moodToValue(entry.getMoodType());
+                    count++;
                 }
             }
-
-            if (dayCount > 0) {
-                values.add(weekSum / dayCount);
-            } else {
-                values.add(0f);
-            }
-
+            values.add(count > 0 ? sum / count : 0f);
             labels.add(startDay + "-" + endDay);
         }
-
         lineChart.setData(values, labels);
     }
 
     private void setupYearLineChart(List<MoodEntry> entries) {
         List<Float> values = new ArrayList<>();
         List<String> labels = new ArrayList<>();
-
         int year = displayDate.get(Calendar.YEAR);
-        String[] monthNames = {"Янв", "Фев", "Мар", "Апр", "Май", "Июн",
-                "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"};
-
-        Log.d(TAG, "Setting up year chart for " + year);
-
+        String[] monthNames = {"Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"};
         for (int month = 0; month < 12; month++) {
-            float monthSum = 0;
-            int dayCount = 0;
-
+            float sum = 0;
+            int count = 0;
             for (MoodEntry entry : entries) {
                 if (entry.getMonth() == month && entry.getYear() == year) {
-                    monthSum += moodToValue(entry.getMoodType());
-                    dayCount++;
+                    sum += moodToValue(entry.getMoodType());
+                    count++;
                 }
             }
-
-            if (dayCount > 0) {
-                values.add(monthSum / dayCount);
+            if (count > 0) {
+                values.add(sum / count);
                 labels.add(monthNames[month]);
             }
         }
+        if (!values.isEmpty()) lineChart.setData(values, labels);
+        else showEmptyState();
+    }
 
-        if (values.isEmpty()) {
-            showEmptyState();
-            return;
+    private MoodEntry findMoodEntryForDate(List<MoodEntry> entries, int day, int month, int year) {
+        for (MoodEntry e : entries) {
+            if (e.getDay() == day && e.getMonth() == month && e.getYear() == year) return e;
         }
-
-        lineChart.setData(values, labels);
+        return null;
     }
 
     private float moodToValue(String moodType) {
-        if (moodType == null) return 0f;
-
         switch (moodType) {
             case "excellent": return 5f;
             case "good": return 4f;
@@ -589,96 +534,50 @@ public class StatisticsFragment extends Fragment {
 
     private void createAverageMoodView(List<MoodEntry> entries) {
         moodPercentageLayout.removeAllViews();
-
-        if (entries.isEmpty()) {
-            return;
-        }
-
-        int[] moodCounts = new int[moodTypes.length];
+        int[] counts = new int[5];
         int total = 0;
-
         for (MoodEntry entry : entries) {
-            String moodType = entry.getMoodType();
             for (int i = 0; i < moodTypes.length; i++) {
-                if (moodTypes[i].equals(moodType)) {
-                    moodCounts[i]++;
+                if (moodTypes[i].equals(entry.getMoodType())) {
+                    counts[i]++;
                     total++;
                     break;
                 }
             }
         }
-
-        View chartContainer = createMoodChartWithIcons(moodCounts, total);
-        if (chartContainer != null) {
-            moodPercentageLayout.addView(chartContainer);
-        }
+        View container = createMoodChartWithIcons(counts, total);
+        if (container != null) moodPercentageLayout.addView(container);
     }
 
-    private View createMoodChartWithIcons(int[] moodCounts, int total) {
-        if (getContext() == null) {
-            Log.e(TAG, "Context is null in createMoodChartWithIcons");
-            return null;
+    private View createMoodChartWithIcons(int[] counts, int total) {
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View view = inflater.inflate(R.layout.item_mood_chart_with_icons, moodPercentageLayout, false);
+        LinearLayout chartLayout = view.findViewById(R.id.chart_layout);
+        for (int i = 0; i < moodTypes.length; i++) {
+            int percent = total > 0 ? (counts[i] * 100) / total : 0;
+            View row = createEmotionRowWithIcon(percent, moodColors[i], moodIconResources[i]);
+            if (row != null) chartLayout.addView(row);
         }
-
-        try {
-            LayoutInflater inflater = LayoutInflater.from(getContext());
-            View view = inflater.inflate(R.layout.item_mood_chart_with_icons, moodPercentageLayout, false);
-
-            LinearLayout chartLayout = view.findViewById(R.id.chart_layout);
-
-            for (int i = 0; i < moodTypes.length; i++) {
-                int percentage = total > 0 ? (moodCounts[i] * 100) / total : 0;
-                View emotionRow = createEmotionRowWithIcon(percentage, moodColors[i], moodIconResources[i]);
-                if (emotionRow != null) {
-                    chartLayout.addView(emotionRow);
-                }
-            }
-
-            return view;
-        } catch (Exception e) {
-            Log.e(TAG, "Error creating mood chart with icons: " + e.getMessage(), e);
-            return null;
-        }
+        return view;
     }
 
-    private View createEmotionRowWithIcon(int percentage, int color, int iconResource) {
-        if (getContext() == null) {
-            return null;
-        }
-
-        try {
-            LayoutInflater inflater = LayoutInflater.from(getContext());
-            // Используйте правильное имя файла макета
-            View view = inflater.inflate(R.layout.item_emotion_row_with_icon, null);
-
-            ImageView emotionIcon = view.findViewById(R.id.emotion_icon);
-            View colorLine = view.findViewById(R.id.color_line);
-            TextView percentageText = view.findViewById(R.id.percentage_text);
-
-            // Устанавливаем иконку эмоции
-            emotionIcon.setImageResource(iconResource);
-
-            // Устанавливаем цвет линии с закругленными концами
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setShape(GradientDrawable.RECTANGLE);
-            drawable.setCornerRadius(dpToPx(20)); // Уменьшил радиус для тонкой линии
-            drawable.setColor(color);
-            colorLine.setBackground(drawable);
-
-            // Устанавливаем длину линии пропорционально проценту
-            ViewGroup.LayoutParams params = colorLine.getLayoutParams();
-            int minWidth = dpToPx(20);
-            int calculatedWidth = dpToPx(percentage * 2);
-            params.width = Math.max(minWidth, calculatedWidth);
-            colorLine.setLayoutParams(params);
-
-            percentageText.setText(percentage + "%");
-
-            return view;
-        } catch (Exception e) {
-            Log.e(TAG, "Error creating emotion row with icon: " + e.getMessage(), e);
-            return null;
-        }
+    private View createEmotionRowWithIcon(int percentage, int color, int iconRes) {
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View row = inflater.inflate(R.layout.item_emotion_row_with_icon, null);
+        ImageView icon = row.findViewById(R.id.emotion_icon);
+        View colorLine = row.findViewById(R.id.color_line);
+        TextView percentText = row.findViewById(R.id.percentage_text);
+        icon.setImageResource(iconRes);
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setCornerRadius(dpToPx(20));
+        drawable.setColor(color);
+        colorLine.setBackground(drawable);
+        ViewGroup.LayoutParams params = colorLine.getLayoutParams();
+        params.width = Math.max(dpToPx(20), dpToPx(percentage * 2));
+        colorLine.setLayoutParams(params);
+        percentText.setText(percentage + "%");
+        return row;
     }
 
     private int dpToPx(int dp) {
@@ -686,25 +585,17 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void showEmptyState() {
-        if (emptyState != null) {
-            emptyState.setVisibility(View.VISIBLE);
-            emptyState.setText("За этот период пока нет записей настроения");
-        }
-        if (lineChart != null) {
-            lineChart.setVisibility(View.GONE);
-        }
-        if (moodPercentageLayout != null) {
-            moodPercentageLayout.setVisibility(View.GONE);
-        }
+        emptyState.setVisibility(View.VISIBLE);
+        emptyState.setText("За этот период пока нет записей настроения");
+        lineChart.setVisibility(View.GONE);
+        moodPercentageLayout.setVisibility(View.GONE);
+        tvAdvice.setText(getRandomFromList(emptyDataAdviceList()));
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        Log.d(TAG, "onResume called");
-        if (getView() != null) {
-            updatePeriodTitle();
-            getView().postDelayed(this::loadStatisticsData, 100);
-        }
+        updatePeriodTitle();
+        loadStatisticsData();
     }
 }

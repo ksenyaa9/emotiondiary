@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "56911710860",
+    "project_id": "emotionthreads",
+    "storage_bucket": "emotionthreads.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:56911710860:android:49f94abbb37db5e08b09a9",
+        "android_client_info": {
+          "package_name": "com.example.emotiondiary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDzAKSnh6qfCrmwZcesDtCHlCjW7mz6_nI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

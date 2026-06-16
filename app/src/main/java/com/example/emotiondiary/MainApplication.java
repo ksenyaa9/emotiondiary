@@ -16,6 +16,7 @@ public class MainApplication extends Application {
             Log.d(TAG, "Application onCreate started");
             repository = new AppRepository(this);
             Log.d(TAG, "Repository created: " + (repository != null));
+
             // Удалён вызов initializeSampleData()
         } catch (Exception e) {
             Log.e(TAG, "Error during application initialization: " + e.getMessage(), e);
