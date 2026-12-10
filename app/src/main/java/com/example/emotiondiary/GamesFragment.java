@@ -20,15 +20,11 @@ public class GamesFragment extends Fragment {
         ImageButton btnBack = view.findViewById(R.id.btn_back);
         btnBack.setOnClickListener(v -> getParentFragmentManager().popBackStack());
 
-        // Блок-Баста
-        view.findViewById(R.id.game_block_buster).setOnClickListener(v ->
-                replaceWith(new BlockBusterFragment()));
-
-        // Лопни шарик
+        // Игра "Лопни шарик"
         view.findViewById(R.id.game_balloon_popping).setOnClickListener(v ->
                 replaceWith(new BalloonPoppingFragment()));
 
-        // Тетрис – ДОБАВЛЕН
+        // Тетрис
         view.findViewById(R.id.game_tetris).setOnClickListener(v ->
                 replaceWith(new TetrisFragment()));
 

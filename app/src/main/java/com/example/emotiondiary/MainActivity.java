@@ -43,7 +43,6 @@ public class MainActivity extends AppCompatActivity {
                     .commit();
         }
 
-        // Слушатель для автоматического скрытия/показа навигации
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
             if (shouldHideNavigation(current)) {
@@ -55,9 +54,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean shouldHideNavigation(Fragment fragment) {
-        // Список фрагментов, где нижнее меню должно быть скрыто
+        // Удалена проверка на BlockBusterFragment
         return fragment instanceof FullScreenImageFragment ||
-                fragment instanceof BlockBusterFragment ||
                 fragment instanceof TetrisFragment ||
                 fragment instanceof BalloonPoppingFragment ||
                 fragment instanceof RelaxationFragment;

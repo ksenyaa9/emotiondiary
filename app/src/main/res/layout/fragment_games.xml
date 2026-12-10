@@ -52,47 +52,7 @@
             android:layout_marginBottom="24dp"
             android:fontFamily="@font/tt_travels"/>
 
-        <!-- Игра "Блок-Баста" -->
-        <LinearLayout
-            android:id="@+id/game_block_buster"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/rounded_calendar_bg"
-            android:padding="16dp"
-            android:clickable="true"
-            android:focusable="true">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Блок-Баста"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/tt_travels"
-                android:textColor="#151515"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Разбейте блоки и поднимите себе настроение!"
-                android:textSize="14sp"
-                android:textColor="#666666"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/tt_travels"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="🎮 Простая и увлекательная игра"
-                android:textSize="12sp"
-                android:textColor="#4CAF50"
-                android:layout_marginTop="8dp"
-                android:fontFamily="@font/tt_travels"/>
-        </LinearLayout>
-
-        <!-- Новая игра "Лопни шарик" -->
+        <!-- Игра "Лопни шарик" -->
         <LinearLayout
             android:id="@+id/game_balloon_popping"
             android:layout_width="match_parent"
@@ -172,7 +132,7 @@
                 android:fontFamily="@font/tt_travels"/>
         </LinearLayout>
 
-        <!-- Игра "Расслабление" (можно оставить, но она в разработке) -->
+        <!-- Игра "Расслабление" -->
         <LinearLayout
             android:id="@+id/game_relax"
             android:layout_width="match_parent"
@@ -183,7 +143,7 @@
             android:padding="16dp"
             android:clickable="true"
             android:focusable="true"
-            android:alpha="0.7">
+            >
 
             <TextView
                 android:layout_width="match_parent"
@@ -203,14 +163,7 @@
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/tt_travels"/>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Скоро..."
-                android:textSize="12sp"
-                android:textColor="#FF9800"
-                android:layout_marginTop="8dp"
-                android:fontFamily="@font/tt_travels"/>
+
         </LinearLayout>
 
         <!-- Информация об играх -->

@@ -45,9 +45,6 @@ public class BackupManager {
         void onFailure(Exception e);
     }
 
-    /**
-     * Создание резервной копии: кодируем файл БД в Base64 и сохраняем в Realtime Database
-     */
     public void uploadBackup(BackupCallback callback) {
         FirebaseUser user = mAuth.getCurrentUser();
         if (user == null) {
@@ -57,27 +54,30 @@ public class BackupManager {
 
         new Thread(() -> {
             try {
+                AppDatabase db = AppDatabase.getInstance(context);
+                db.close();
+
+                performFullCheckpoint();
+
                 File dbFile = context.getDatabasePath("emotion_diary.db");
                 if (dbFile == null || !dbFile.exists()) {
                     throw new IOException("Файл базы данных не найден");
                 }
 
-                // Делаем checkpoint для целостности
-                checkpointDatabase();
+                String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
+                File tempBackupFile = new File(context.getCacheDir(), "backup_" + timestamp + ".db");
+                copyFile(dbFile, tempBackupFile);
 
-                // Кодируем файл в Base64
-                String base64Data = encodeFileToBase64(dbFile);
+                String base64Data = encodeFileToBase64(tempBackupFile);
                 if (base64Data == null) {
                     throw new IOException("Ошибка кодирования файла");
                 }
 
-                // Данные для сохранения
                 Map<String, Object> backupData = new HashMap<>();
                 backupData.put("data", base64Data);
                 backupData.put("timestamp", System.currentTimeMillis());
-                backupData.put("size", dbFile.length());
+                backupData.put("size", tempBackupFile.length());
 
-                // Сохраняем в Realtime Database
                 DatabaseReference userBackupRef = databaseRef.child("backups")
                         .child(user.getUid())
                         .child("latest");
@@ -97,6 +97,9 @@ public class BackupManager {
                     throw uploadError[0];
                 }
 
+                tempBackupFile.delete();
+                AppDatabase.getInstance(context);
+
                 Log.d(TAG, "Backup saved successfully, size: " + base64Data.length());
                 callback.onSuccess();
 
@@ -107,9 +110,6 @@ public class BackupManager {
         }).start();
     }
 
-    /**
-     * Скачивание и восстановление из последней резервной копии
-     */
     public void downloadAndRestoreBackup(BackupCallback callback) {
         FirebaseUser user = mAuth.getCurrentUser();
         if (user == null) {
@@ -153,7 +153,6 @@ public class BackupManager {
                     throw new IOException("Получены пустые данные");
                 }
 
-                // Восстанавливаем файл из Base64
                 restoreDatabaseFromBase64(base64Data[0]);
                 callback.onSuccess();
 
@@ -165,6 +164,17 @@ public class BackupManager {
     }
 
     // ========== Вспомогательные методы ==========
+
+    private void performFullCheckpoint() {
+        try {
+            AppDatabase db = AppDatabase.getInstance(context);
+            // Используем execSQL с PRAGMA wal_checkpoint(TRUNCATE)
+            db.getOpenHelper().getWritableDatabase().execSQL("PRAGMA wal_checkpoint(TRUNCATE)");
+            Log.d(TAG, "Checkpoint (TRUNCATE) completed");
+        } catch (Exception e) {
+            Log.e(TAG, "Checkpoint failed", e);
+        }
+    }
 
     private String encodeFileToBase64(File file) throws IOException {
         try (FileInputStream fis = new FileInputStream(file)) {
@@ -183,20 +193,29 @@ public class BackupManager {
             throw new IOException("Ошибка декодирования Base64");
         }
 
-        // Закрываем текущее соединение с БД
+        Log.d(TAG, "Decoded backup size: " + decodedBytes.length + " bytes");
+
         AppDatabase db = AppDatabase.getInstance(context);
         db.close();
 
-        // Перезаписываем файл
         File dbFile = context.getDatabasePath("emotion_diary.db");
-        if (dbFile.exists()) {
-            dbFile.delete();
-        }
+        File walFile = new File(dbFile.getParent(), "emotion_diary.db-wal");
+        File shmFile = new File(dbFile.getParent(), "emotion_diary.db-shm");
+
+        if (dbFile.exists()) dbFile.delete();
+        if (walFile.exists()) walFile.delete();
+        if (shmFile.exists()) shmFile.delete();
+
         try (FileOutputStream fos = new FileOutputStream(dbFile)) {
             fos.write(decodedBytes);
             fos.flush();
         }
-        Log.d(TAG, "Database restored, size: " + decodedBytes.length);
+
+        Log.d(TAG, "New database file written, size: " + dbFile.length());
+
+        // Переоткрываем БД
+        AppDatabase.getInstance(context).getOpenHelper().getWritableDatabase().execSQL("SELECT 1");
+        Log.d(TAG, "Database reinitialized");
     }
 
     private void copyFile(File source, File dest) throws IOException {
@@ -205,17 +224,6 @@ public class BackupManager {
             FileChannel inChannel = in.getChannel();
             FileChannel outChannel = out.getChannel();
             inChannel.transferTo(0, inChannel.size(), outChannel);
-        }
-    }
-
-    private void checkpointDatabase() {
-        try {
-            AppDatabase db = AppDatabase.getInstance(context);
-            // Используем query, а не rawQuery – SupportSQLiteDatabase не имеет rawQuery
-            db.getOpenHelper().getWritableDatabase().query("PRAGMA wal_checkpoint(FULL)").close();
-            Log.d(TAG, "Checkpoint completed");
-        } catch (Exception e) {
-            Log.e(TAG, "Checkpoint failed", e);
         }
     }
 }

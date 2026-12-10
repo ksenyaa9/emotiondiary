@@ -7,6 +7,7 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.example.emotiondiary.daos.GratitudeDao;
 import com.example.emotiondiary.daos.MoodDao;
@@ -24,7 +25,7 @@ import com.example.emotiondiary.entities.Note;
                 AppSettings.class,
                 Note.class
         },
-        version = 2,
+        version = 4,  // Увеличено с 2 до 3
         exportSchema = false
 )
 @TypeConverters({Converters.class})
